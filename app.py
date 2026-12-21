@@ -184,6 +184,7 @@ def load_league_odds(league, gw):
 players, fixtures, gw, deadline, next_gw, chip_table, events = load()
 info, squad, league = load_my_stuff(gw, players)
 
+ui.apply_style()
 st.title("⚽ FPL Tracker")
 st.caption(f"Data from the official FPL feed · Gameweek {gw}")
 if deadline:
@@ -193,15 +194,79 @@ if deadline:
         ui.deadlines_calendar(events, next_gw), file_name="fpl-deadlines.ics", mime="text/calendar",
         help="Open the downloaded file on your phone and tap Add. Re-download if FPL ever moves a deadline.")
 
-col1, col2, col3 = st.columns(3)
-col1.metric("Team", info["name"])
-col2.metric("Overall points", info["summary_overall_points"])
-col3.metric("Overall rank", f"{info['summary_overall_rank']:,}")
 
-(tab_team, tab_plan, tab_forecast, tab_diff, tab_chips, tab_rankings, tab_monitor, tab_league, tab_score,
- tab_players, tab_fixtures) = st.tabs(["My team", "Transfer planner", "Forecasts", "Differentials", "Chips",
+(tab_home, tab_team, tab_plan, tab_forecast, tab_diff, tab_chips, tab_rankings, tab_monitor, tab_league, tab_score,
+ tab_players, tab_fixtures) = st.tabs(["Home", "My team", "Transfer planner", "Forecasts", "Differentials", "Chips",
                                        "Power rankings", "Injury monitor", "My league", "Scorecard",
                                        "All players", "Fixtures"])
+
+@st.cache_data(ttl=30 * 60)
+def load_rank_history():
+    return pd.DataFrame(fpl_data._get(f"entry/{MY_TEAM_ID}/history/")["current"])
+
+
+def fixture_strip(fixtures: pd.DataFrame) -> dict:
+    """{(team, gw): [('NEW (A)', difficulty), ...]} for colour-coded fixture chips."""
+    strip = {}
+    for _, f in fixtures.iterrows():
+        if pd.isna(f["gameweek"]):
+            continue
+        gwk = int(f["gameweek"])
+        strip.setdefault((f["home"], gwk), []).append((f"{f['away']} (H)", f["team_h_difficulty"]))
+        strip.setdefault((f["away"], gwk), []).append((f"{f['home']} (A)", f["team_a_difficulty"]))
+    return strip
+
+
+with tab_home:
+    money_h, free_h = load_transfer_facts(gw)
+    rec_h = load_recommendations(squad[["id", "team", "position"]], players, money_h, free_h, None)
+    odds_h = load_league_odds(league, gw)
+    ranks = load_rank_history()
+    me = league[league["team_id"] == MY_TEAM_ID].iloc[0]
+    my_odds = odds_h[odds_h["team"] == me["team"]].iloc[0]
+
+    t1, t2, t3, t4 = st.columns(4)
+    change = (int(ranks["overall_rank"].iloc[-2] - ranks["overall_rank"].iloc[-1]) if len(ranks) > 1 else 0)
+    t1.metric("Overall rank", f"{info['summary_overall_rank']:,}", f"{change:+,} this GW" if change else None)
+    league_avg = league["this_gw"].mean()
+    t2.metric(f"GW{gw} points", int(me["this_gw"]), f"{me['this_gw'] - league_avg:+.0f} vs league avg")
+    gap = int(league["total"].max() - me["total"])
+    t3.metric("League position", f"{int(me['rank'])} of {len(league)}",
+              f"{gap} pts behind 1st" if gap else "top of the league", delta_color="off", delta_arrow="off")
+    t4.metric("Title odds", f"{my_odds['win_pct']:.0f}%", f"Top 3: {my_odds['top3_pct']:.0f}%", delta_color="off", delta_arrow="off")
+
+    best = next(o for o in rec_h["options"] if o["label"] == rec_h["best"])
+    moves = [(m["out"], m["in"]) for m in best["moves"]]
+    planned = list(squad["id"])
+    for o, i in moves:
+        planned = [i if x == o else x for x in planned]
+    fc_h = pd.read_csv(FORECASTS)
+    nxt_scores = fc_h[fc_h["gw"] == fc_h["gw"].min()].groupby("player_id")["xpts"].sum().to_dict()
+    info_p = players.set_index("id")
+    st_h, bench_h = recommend.lineup(planned, info_p["position"].to_dict(), nxt_scores, nxt_scores, info_p)
+    cap, vice = st_h.iloc[0], st_h.iloc[1]
+    nxt_lbl = next_fixture_labels(fixtures)
+    call = {
+        "captain": cap["name"],
+        "captain_note": f"{cap['xpts']:.1f} xPts · {nxt_lbl.get(cap['team'], '')} · next best {vice['name']} {vice['xpts']:.1f}",
+        "moves": [(info_p.at[o, "name"], info_p.at[i, "name"]) for o, i in moves],
+        "bench": ", ".join(bench_h["name"]),
+    }
+    strip = fixture_strip(fixtures)
+    gws5 = sorted(fc_h["gw"].unique())
+    five = fc_h.groupby("player_id")["xpts"].sum()
+    key = []
+    for pid in sorted(planned, key=lambda i: -five.get(i, 0))[:6]:
+        tm = info_p.at[pid, "team"]
+        fx = [(" + ".join(o.split(" ")[0] for o, _ in strip.get((tm, g), [])) or "—",
+               max([d for _, d in strip.get((tm, g), [])], default=3)) for g in gws5]
+        key.append({"name": info_p.at[pid, "name"], "team": tm, "fixtures": fx, "xpts": five.get(pid, 0),
+                    "gws": [f"GW{g}" for g in gws5]})
+    injuries = [(r["name"], r["team"], r["availability"], r["chance_next_gw_%"], r["news"] or "")
+                for _, r in players[players["id"].isin(planned) & (players["availability"] != "Available")].iterrows()]
+    odds_list = list(zip(odds_h["manager"].head(4), odds_h["win_pct"].head(4)))
+    st.html(ui.home_html(call, key, injuries, odds_list))
+    st.caption("Captain and transfer are the Safe-mode suggestions. See My team for Chase mode and your own transfers.")
 
 with tab_team:
     st.subheader(f"Your squad · gameweek {gw}")
@@ -386,8 +451,10 @@ with tab_fixtures:
     upcoming = fixtures[kickoff > pd.Timestamp.now(tz="UTC")].head(40).copy()
     upcoming["kickoff"] = ui.to_local(upcoming["kickoff_time"]).dt.strftime("%a %d %b, %H:%M")
     st.caption(f"Kick-off times in your time zone ({ui.local_tz()}).")
+    fdr_style = lambda v: f"background-color: {ui.FDR_COLOURS.get(int(v), '#6b7a72')}; color: white; font-weight: 700"
     st.dataframe(
-        upcoming[["gameweek", "kickoff", "home", "away", "team_h_difficulty", "team_a_difficulty"]],
+        upcoming[["gameweek", "kickoff", "home", "away", "team_h_difficulty", "team_a_difficulty"]]
+        .style.map(fdr_style, subset=["team_h_difficulty", "team_a_difficulty"]),
         hide_index=True, width="stretch",
         column_config={"gameweek": "GW", "kickoff": "Kick-off", "home": "Home", "away": "Away",
                        "team_h_difficulty": "Home team's difficulty", "team_a_difficulty": "Away team's difficulty"},

@@ -1,0 +1,8 @@
+# App colours: "Matchday green" (dark green with gold accents)
+[theme]
+base = "dark"
+primaryColor = "#f2c14e"
+backgroundColor = "#0b1f17"
+secondaryBackgroundColor = "#12301f"
+textColor = "#f2f7f3"
+font = "sans serif"
