@@ -43,8 +43,9 @@ def render(players: pd.DataFrame, fixtures: pd.DataFrame, my_ids: set) -> None:
     st.caption(f"Source: official FPL availability flags, checked every hour. ⭐ = in your squad. "
                f"Times in your time zone ({ui.local_tz()}).")
 
-    c1, c2, c3, c4 = st.columns([2, 2, 1.4, 1.6])
-    search = c1.text_input("Search player or team")
+    c0, c1, c2, c3, c4 = st.columns([1.4, 1.6, 1.6, 1.2, 1.6])
+    team_pick = c0.selectbox("Team", ["All teams"] + sorted(players["team"].dropna().unique()), key="mon_team")
+    search = c1.text_input("Search player")
     window = c2.selectbox("Show changes from the last", ["24 hours", "3 days", "7 days", "30 days"], index=1)
     only_mine = c3.checkbox("Only my players")
     hide_left = c4.checkbox("Hide players who left the league", value=True)
@@ -53,6 +54,8 @@ def render(players: pd.DataFrame, fixtures: pd.DataFrame, my_ids: set) -> None:
     since = pd.Timestamp.now(tz="UTC") - pd.Timedelta(hours=hours)
 
     def keep(df: pd.DataFrame) -> pd.DataFrame:
+        if team_pick != "All teams":
+            df = df[df["team"] == team_pick]
         if search:
             s = search.lower()
             df = df[df["name"].str.lower().str.contains(s) | df["team"].str.lower().str.contains(s)]
