@@ -124,10 +124,12 @@ def league_standings(league_id: int) -> pd.DataFrame:
     """The table for a classic mini-league (first page, up to 50 teams)."""
     data = _get(f"leagues-classic/{league_id}/standings/")
     table = pd.DataFrame(data["standings"]["results"])
-    return table[["rank", "entry_name", "player_name", "event_total", "total", "entry"]].rename(
+    table = table[["rank", "last_rank", "entry_name", "player_name", "event_total", "total", "entry"]].rename(
         columns={"entry_name": "team", "player_name": "manager",
                  "event_total": "this_gw", "entry": "team_id"}
     )
+    table.attrs["league_name"] = data["league"]["name"]
+    return table
 
 
 def availability_table(bootstrap: dict) -> pd.DataFrame:
