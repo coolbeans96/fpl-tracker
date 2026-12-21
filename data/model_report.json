@@ -10,7 +10,7 @@
   "ml_model": {
     "average_error": 1.801,
     "ranking_accuracy": 0.509,
-    "top20_avg_points": 4.59
+    "top20_avg_points": 4.61
   },
   "recent_average": {
     "average_error": 1.965,
@@ -21,9 +21,9 @@
   "fpl_xp_comparison": {
     "gameweeks": "1-10",
     "ml_model": {
-      "average_error": 1.786,
+      "average_error": 1.787,
       "ranking_accuracy": 0.518,
-      "top20_avg_points": 4.76
+      "top20_avg_points": 4.78
     },
     "fpl_official_xp": {
       "average_error": 1.829,
@@ -31,7 +31,7 @@
       "top20_avg_points": 4.81
     }
   },
-  "generated_at": "2026-12-21T17:13:53Z",
+  "generated_at": "2026-12-21T17:44:43Z",
   "forecast_gameweeks": [
     17,
     21

@@ -20,7 +20,7 @@ import streamlit as st
 
 import fpl_data
 import ui
-from forecast import league_odds
+from forecast import chips, chips_page, league_odds
 from forecast import page as forecast_page
 from forecast import rankings_page
 from forecast import recommend, recommend_page
@@ -43,7 +43,9 @@ def load():
     gw = fpl_data.current_gameweek(bootstrap)
     upcoming = [e for e in bootstrap["events"] if e["is_next"]]
     deadline = (upcoming[0]["name"], upcoming[0]["deadline_time"]) if upcoming else None
-    return players, fixtures, gw, deadline
+    next_gw = upcoming[0]["id"] if upcoming else gw
+    chip_table = chips.chips_left(bootstrap, MY_TEAM_ID, next_gw)
+    return players, fixtures, gw, deadline, next_gw, chip_table
 
 
 @st.cache_data(ttl=30 * 60)
@@ -100,7 +102,7 @@ def load_league_odds(league, gw):
     return league_odds.league_odds(league, gw)
 
 
-players, fixtures, gw, deadline = load()
+players, fixtures, gw, deadline, next_gw, chip_table = load()
 info, squad, league = load_my_stuff(gw, players)
 
 st.title("⚽ FPL Tracker")
@@ -113,8 +115,8 @@ col1.metric("Team", info["name"])
 col2.metric("Overall points", info["summary_overall_points"])
 col3.metric("Overall rank", f"{info['summary_overall_rank']:,}")
 
-tab_team, tab_forecast, tab_rankings, tab_monitor, tab_league, tab_players, tab_fixtures = st.tabs(
-    ["My team", "Forecasts", "Power rankings", "Injury monitor", "My league", "All players", "Fixtures"]
+tab_team, tab_forecast, tab_chips, tab_rankings, tab_monitor, tab_league, tab_players, tab_fixtures = st.tabs(
+    ["My team", "Forecasts", "Chips", "Power rankings", "Injury monitor", "My league", "All players", "Fixtures"]
 )
 
 with tab_team:
@@ -164,6 +166,9 @@ with tab_team:
 
 with tab_forecast:
     forecast_page.render(set(squad["id"]))
+
+with tab_chips:
+    chips_page.render(squad[["id", "team", "position"]], chip_table, fixtures, next_gw)
 
 with tab_rankings:
     rankings_page.render(players)
