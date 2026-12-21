@@ -20,7 +20,7 @@ import streamlit as st
 
 import fpl_data
 import ui
-from forecast import chips, chips_page, differentials_page, league_odds, rivals, scorecard_page
+from forecast import chips, chips_page, differentials_page, league_odds, recap, rivals, scorecard_page
 from forecast import page as forecast_page
 from forecast import rankings_page
 from forecast import recommend, recommend_page
@@ -293,7 +293,7 @@ with tab_monitor:
 with tab_league:
     st.subheader("Mini-league standings")
     st.dataframe(
-        league.drop(columns="team_id").rename(columns={
+        league.drop(columns=["team_id", "last_rank"]).rename(columns={
             "rank": "Rank", "team": "Team", "manager": "Manager", "this_gw": f"GW{gw} pts", "total": "Total"}),
         hide_index=True, width="stretch",
     )
@@ -307,6 +307,17 @@ with tab_league:
         "manager": "Manager", "team": "Team", "gw_points": f"GW{rgw} pts (after hits)",
         "captain": "Captain (pts)", "chip": "Chip", "transfers": st.column_config.TextColumn("Transfers", width="large"),
         "hits": "Hits", "bench_points": "Bench pts", "total": "Total"})
+
+    st.subheader("Weekly recap image for the group chat")
+    latest = max(started)
+    if st.toggle(f"Make the GW{latest} recap image", key="make_recap"):
+        is_live = not next(e for e in events if e["id"] == latest)["finished"]
+        img = recap.make_recap(league.attrs.get("league_name", "Mini-league"), latest,
+                               load_rivals(league, latest, names), league, load_league_odds(league, gw), is_live)
+        st.image(img, width=420)
+        st.download_button("⬇️ Download image", img, file_name=f"gw{latest}-recap.png", mime="image/png")
+        if is_live:
+            st.caption("This gameweek isn't finished yet, so the image says 'live'. Make it again once the last match ends.")
 
     st.subheader("Who's going to win it? (10,000 simulated finishes)")
     st.caption("Each manager's future weekly score = half their season average, half the model's forecast "
