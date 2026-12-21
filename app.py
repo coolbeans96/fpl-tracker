@@ -20,7 +20,8 @@ import streamlit as st
 
 import fpl_data
 import ui
-from forecast import chips, chips_page, differentials_page, league_odds, recap, rivals, scorecard_page
+from forecast import (chips, chips_page, differentials_page, league_odds, planner, planner_page, recap,
+                      rivals, scorecard_page)
 from forecast import page as forecast_page
 from forecast import rankings_page
 from forecast import recommend, recommend_page
@@ -152,6 +153,11 @@ def planned_squad_ui(squad, players, rec, money, free, next_gw):
     return ids, moves
 
 
+@st.cache_data(ttl=30 * 60, show_spinner="Planning the next 3 gameweeks…")
+def load_plan(squad_ids, players, money, free):
+    return planner.plan(list(squad_ids), players, pd.read_csv(FORECASTS), money, free)
+
+
 @st.cache_data(ttl=30 * 60)
 def live_points(gw):
     return fpl_data.live_points(gw)
@@ -192,9 +198,10 @@ col1.metric("Team", info["name"])
 col2.metric("Overall points", info["summary_overall_points"])
 col3.metric("Overall rank", f"{info['summary_overall_rank']:,}")
 
-(tab_team, tab_forecast, tab_diff, tab_chips, tab_rankings, tab_monitor, tab_league, tab_score,
- tab_players, tab_fixtures) = st.tabs(["My team", "Forecasts", "Differentials", "Chips", "Power rankings",
-                                       "Injury monitor", "My league", "Scorecard", "All players", "Fixtures"])
+(tab_team, tab_plan, tab_forecast, tab_diff, tab_chips, tab_rankings, tab_monitor, tab_league, tab_score,
+ tab_players, tab_fixtures) = st.tabs(["My team", "Transfer planner", "Forecasts", "Differentials", "Chips",
+                                       "Power rankings", "Injury monitor", "My league", "Scorecard",
+                                       "All players", "Fixtures"])
 
 with tab_team:
     st.subheader(f"Your squad · gameweek {gw}")
@@ -274,6 +281,9 @@ with tab_team:
     current_captain = squad.loc[squad["role"] == "Captain", "name"].iloc[0]
     recommend_page.render(rec, set(squad.loc[squad["slot"] <= 11, "id"]), current_captain, money, int(free),
                           ownership)
+
+with tab_plan:
+    planner_page.render(load_plan(tuple(squad["id"]), players, money, int(free)), int(free), money)
 
 with tab_forecast:
     forecast_page.render(set(squad["id"]))
