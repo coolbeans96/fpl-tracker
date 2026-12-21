@@ -1,8 +1,8 @@
 """
-monitor/snapshot.py: the hourly job.
+monitor/snapshot.py: the injury monitor job.
 
 Plain-English summary:
-GitHub runs this script every hour (see .github/workflows/snapshot.yml).
+GitHub runs this script daily, and every 3 hours before a deadline (see .github/workflows/snapshot.yml).
 It downloads the latest FPL availability, compares it with the last saved
 copy, adds any changes to the history file, then saves the new copy.
 

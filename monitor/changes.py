@@ -2,7 +2,7 @@
 monitor/changes.py: spots changes in player availability.
 
 Plain-English summary:
-- Every hour we save a "snapshot": each player's status, chance of playing
+- Each time the monitor runs we save a "snapshot": each player's status, chance of playing
   and news line.
 - This file compares the new snapshot with the previous one and writes down
   anything that changed, e.g. "Saka: Injured 0% -> Doubtful 75%".
