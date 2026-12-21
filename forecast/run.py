@@ -8,7 +8,9 @@ GitHub runs this once a day (see .github/workflows/forecast.yml). It:
 3. retrains on everything, including this season,
 4. forecasts every player's points for each of the next 5 gameweeks,
 5. adjusts for FPL's official injury flags (the model itself can't know about
-   an injury that happened yesterday), and saves the results to data/.
+   an injury that happened yesterday), and saves the results to data/,
+6. rates every team's attack and defence and simulates the rest of the
+   Premier League season 10,000 times (see forecast/teams.py).
 
 Run it yourself with:  python -m forecast.run
 """
@@ -20,7 +22,7 @@ from pathlib import Path
 import pandas as pd
 
 import fpl_data
-from forecast import evaluate, model
+from forecast import evaluate, model, teams
 from forecast.history import CURRENT_SEASON, build_history
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -92,6 +94,17 @@ def main() -> None:
                "was_home", "value", "xpts", "low", "high", "chance"]]
     DATA.mkdir(exist_ok=True)
     out.sort_values(["gw", "xpts"], ascending=[True, False]).to_csv(DATA / "forecasts.csv", index=False)
+
+    # Team ratings, fixture-by-fixture expected goals and the season simulation.
+    fixtures = fpl_data.fixtures_table(bootstrap)
+    fixtures["finished"] = fixtures["finished"].astype(bool)
+    rat = teams.ratings(hist)
+    home_rate, away_rate = teams.league_goal_rates(hist)
+    teams.simulate_season(fixtures, rat, home_rate, away_rate).to_csv(DATA / "season_sim.csv", index=False)
+    upcoming = fixtures[~fixtures["finished"] & fixtures["gameweek"].between(next_gw, next_gw + HORIZON - 1)]
+    (teams.expected_goals(upcoming, rat, home_rate, away_rate)
+     [["gameweek", "kickoff_time", "home", "away", "xg_home", "xg_away", "cs_home", "cs_away"]]
+     .round(3).to_csv(DATA / "fixture_odds.csv", index=False))
 
     report["generated_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     report["forecast_gameweeks"] = [next_gw, next_gw + HORIZON - 1]

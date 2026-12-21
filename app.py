@@ -16,7 +16,9 @@ import pandas as pd
 import streamlit as st
 
 import fpl_data
+from forecast import league_odds
 from forecast import page as forecast_page
+from forecast import rankings_page
 from monitor import page as monitor_page
 
 # Your settings. Change these numbers if you ever want to track another team.
@@ -43,6 +45,11 @@ def load_my_stuff(gw, players):
     return info, squad, league
 
 
+@st.cache_data(ttl=30 * 60)
+def load_league_odds(league, gw):
+    return league_odds.league_odds(league, gw)
+
+
 players, fixtures, gw = load()
 info, squad, league = load_my_stuff(gw, players)
 
@@ -54,8 +61,8 @@ col1.metric("Team", info["name"])
 col2.metric("Overall points", info["summary_overall_points"])
 col3.metric("Overall rank", f"{info['summary_overall_rank']:,}")
 
-tab_team, tab_forecast, tab_monitor, tab_league, tab_players, tab_fixtures = st.tabs(
-    ["My team", "Forecasts", "Injury monitor", "My league", "All players", "Fixtures"]
+tab_team, tab_forecast, tab_rankings, tab_monitor, tab_league, tab_players, tab_fixtures = st.tabs(
+    ["My team", "Forecasts", "Power rankings", "Injury monitor", "My league", "All players", "Fixtures"]
 )
 
 with tab_team:
@@ -69,12 +76,29 @@ with tab_team:
 with tab_forecast:
     forecast_page.render(set(squad["id"]))
 
+with tab_rankings:
+    rankings_page.render(players)
+
 with tab_monitor:
     monitor_page.render(players, fixtures, set(squad["id"]))
 
 with tab_league:
     st.subheader("Mini-league standings")
     st.dataframe(league.drop(columns="team_id"), hide_index=True, width="stretch")
+
+    st.subheader("Who's going to win it? (10,000 simulated finishes)")
+    st.caption("Each manager's future weekly score = half their season average, half the model's forecast "
+               "for their current squad. It can't know future transfers or chips.")
+    odds = load_league_odds(league, gw)
+    pct = lambda label: st.column_config.ProgressColumn(label, min_value=0, max_value=100, format="%.1f%%")
+    st.dataframe(
+        odds[["team", "manager", "total", "season_avg", "squad_forecast", "proj_final", "win_pct", "top3_pct", "last_pct"]],
+        hide_index=True, width="stretch",
+        column_config={"season_avg": st.column_config.NumberColumn("avg / GW", format="%.1f"),
+                       "squad_forecast": st.column_config.NumberColumn("squad xPts / GW", format="%.1f"),
+                       "proj_final": "projected final", "win_pct": pct("win"),
+                       "top3_pct": pct("top 3"), "last_pct": pct("last")},
+    )
 
 with tab_players:
     st.subheader("Every player")
