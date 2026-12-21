@@ -97,6 +97,61 @@ def load_recommendations(squad, players, money, free, ownership=None):
                                money, free, real_forecasts=forecasts)
 
 
+def planned_squad_ui(squad, players, rec, money, free, next_gw):
+    """Let the user choose which transfers the recommended line-up should assume.
+
+    FPL doesn't show transfers you've made for the next gameweek until its deadline passes,
+    so the app can't see them; you choose them here instead.
+    """
+    st.markdown(f"#### Transfers to plan the GW{next_gw} line-up around")
+    best = next(o for o in rec["options"] if o["label"] == rec["best"])
+    choice = st.segmented_control(
+        "Line-up based on", ["No transfers", "Recommended transfers", "My own transfers"],
+        default="Recommended transfers" if best["moves"] else "No transfers", key="plan_choice",
+        help="FPL doesn't show your pending transfers until the deadline, so tell the app here.")
+    moves = []
+    if choice == "Recommended transfers":
+        moves = [(m["out"], m["in"]) for m in best["moves"]]
+        if moves:
+            st.caption("Using: " + ", ".join(f"{m['out_info']['name']} ➜ {m['in_info']['name']}" for m in best["moves"]))
+        else:
+            st.caption("The recommendation this week is to save your transfer.")
+    elif choice == "My own transfers":
+        fc = pd.read_csv(FORECASTS)
+        five = fc.groupby("player_id")["xpts"].sum()
+        names = dict(zip(squad["id"], squad["name"] + " (" + squad["team"] + ")"))
+        outs = st.multiselect("Players out", list(names), format_func=names.get, max_selections=5, key="plan_out")
+        taken = set(squad["id"])
+        for out_id in outs:
+            pos = squad.loc[squad["id"] == out_id, "position"].iloc[0]
+            pool = players[(players["position"] == pos) & ~players["id"].isin(taken)].copy()
+            pool["xp5"] = pool["id"].map(five).fillna(0)
+            pool = pool.sort_values("xp5", ascending=False)
+            label = {r["id"]: f"{r['name']} ({r['team']}, £{r['price']:.1f}m, {r['xp5']:.1f} xPts next 5)"
+                     for _, r in pool.iterrows()}
+            in_id = st.selectbox(f"Replace {names[out_id]} with", list(label), format_func=label.get,
+                                 index=None, placeholder="Type a name…", key=f"plan_in_{out_id}")
+            if in_id is not None:
+                moves.append((out_id, in_id)); taken.add(in_id)
+
+    ids = list(squad["id"])
+    for out_id, in_id in moves:
+        ids = [in_id if i == out_id else i for i in ids]
+    info = players.set_index("id")
+    spend = sum(info.at[i, "price"] - info.at[o, "price"] for o, i in moves)
+    clubs = info.loc[ids, "team"].value_counts()
+    if moves:
+        hit = 4 * max(0, len(moves) - free)
+        msg = f"Bank after transfers: £{money - spend:.1f}m" + (f" · −{hit} pt hit" if hit else "")
+        if money - spend < -1e-9:
+            st.error(msg + " · over budget (based on current prices).")
+        elif clubs.max() > 3:
+            st.error(f"{msg} · more than 3 players from {clubs.idxmax()}.")
+        else:
+            st.caption(msg)
+    return ids, moves
+
+
 @st.cache_data(ttl=30 * 60)
 def load_league_odds(league, gw):
     return league_odds.league_odds(league, gw)
@@ -134,6 +189,8 @@ with tab_team:
     ownership, n_rivals = (load_rival_ownership(league, gw) if mode == "Chase" else (None, 0))
     rec = load_recommendations(squad[["id", "team", "position"]], players, money, int(free), ownership)
 
+    planned_ids, planned_moves = planned_squad_ui(squad, players, rec, money, int(free), next_gw)
+
     c1, c2 = st.columns([1, 2])
     view = c1.segmented_control("View", ["Current", f"Recommended GW{next_gw}", "List"],
                                 default="Current", key="team_view")
@@ -161,16 +218,29 @@ with tab_team:
     elif view == "Current":
         st.html(ui.pitch(squad, show or "GW points"))
     else:
-        # Re-arrange the squad into the recommended XI, bench order and captaincy.
-        order = rec["starters"]["id"].tolist() + rec["bench"]["id"].tolist()
-        recommended = squad.set_index("id").loc[order].reset_index()
+        # Best XI for the planned squad (current players plus any planned transfers).
+        fc = pd.read_csv(FORECASTS)
+        real_next = fc[fc["gw"] == fc["gw"].min()].groupby("player_id")["xpts"].sum().to_dict()
+        scored = recommend.chase_forecasts(fc, ownership) if ownership is not None else fc
+        scores = scored[scored["gw"] == scored["gw"].min()].groupby("player_id")["xpts"].sum().to_dict()
+        info = players.set_index("id")
+        starters, bench = recommend.lineup(planned_ids, info["position"].to_dict(), scores, real_next, info)
+        order = starters["id"].tolist() + bench["id"].tolist()
+        recommended = players.set_index("id").loc[order].reset_index()
+        recommended["GW points"] = recommended["id"].map(dict(zip(squad["id"], squad["GW points"]))).fillna("new")
+        recommended["Next fixture"] = recommended["team"].map(nxt).fillna("No fixture")
+        recommended["Forecast next GW"] = recommended["id"].map(xp).map(lambda v: f"{v:.1f} xPts" if pd.notna(v) else "–")
+        recommended["Ownership"] = recommended["owned_%"].map(lambda v: f"{v:.1f}% owned")
+        recommended["Price"] = recommended["price"].map(lambda v: f"£{v:.1f}m")
+        rec_captain, rec_vice = starters["id"].iloc[0], starters["id"].iloc[1]
         recommended["slot"] = range(1, 16)
         recommended["role"] = ["Starting"] * 11 + ["Bench"] * 4
-        recommended.loc[recommended["id"] == rec["captain"]["id"], "role"] = "Captain"
-        recommended.loc[recommended["id"] == rec["vice"]["id"], "role"] = "Vice-captain"
+        recommended.loc[recommended["id"] == rec_captain, "role"] = "Captain"
+        recommended.loc[recommended["id"] == rec_vice, "role"] = "Vice-captain"
         st.html(ui.pitch(recommended, show or "Forecast next GW"))
-        st.caption(f"The model's best line-up for GW{next_gw} with your current 15 players "
-                   "(before any transfers). Bench is in substitution order.")
+        st.caption(f"The model's best line-up for GW{next_gw}"
+                   + (f", including your {len(planned_moves)} planned transfer(s)" if planned_moves else
+                      " with your current 15 players") + ". Bench is in substitution order.")
     if view != "List":
         st.caption("C = captain, V = vice-captain. A yellow or red tag means FPL has flagged the player "
                    "(the number is the chance of playing). Hover over a player to read the news.")

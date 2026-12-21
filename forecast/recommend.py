@@ -66,6 +66,28 @@ def best_xi(xpts: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def lineup(ids: list, positions: dict, scores: dict, real_scores: dict, info: pd.DataFrame):
+    """Best XI (sorted so the captain is first, vice second) and bench in substitution order.
+
+    `scores` are what we optimise (xPts, or chase scores); `real_scores` are plain xPts,
+    used for the captain guardrail.
+    """
+    df = pd.DataFrame({"id": ids, "position": [positions[i] for i in ids],
+                       "xpts": [scores.get(i, 0.0) for i in ids]})
+    xi = best_xi(df).merge(info[["name", "team"]], left_on="id", right_index=True)
+    starters = xi[xi["starting"]].copy()
+    starters["real_xpts"] = starters["id"].map(real_scores).fillna(0)
+    # Captain guardrail: only consider starters within 1 real expected point of the best one.
+    best_real = starters["real_xpts"].max()
+    starters["captain_ok"] = starters["real_xpts"] >= best_real - CAPTAIN_TOLERANCE
+    starters = starters.sort_values(["captain_ok", "xpts"], ascending=False)
+    # Bench: the spare goalkeeper first (FPL rule), then outfield players, best first.
+    bench = xi[~xi["starting"]]
+    bench = pd.concat([bench[bench["position"] == "GK"],
+                       bench[bench["position"] != "GK"].sort_values("xpts", ascending=False)])
+    return starters, bench
+
+
 def squad_value(ids: list, per_gw: pd.DataFrame, positions: dict) -> float:
     """Expected points over the horizon: each week's best XI plus the captain's double."""
     total = 0.0
@@ -96,19 +118,7 @@ def recommend(squad: pd.DataFrame, players: pd.DataFrame, forecasts: pd.DataFram
     ids = squad["id"].tolist()
 
     # ---- best XI and captain for next gameweek
-    df = pd.DataFrame({"id": ids, "position": [positions[i] for i in ids],
-                       "xpts": [next_gw.get(i, 0.0) for i in ids]})
-    xi = best_xi(df).merge(info[["name", "team"]], left_on="id", right_index=True)
-    starters = xi[xi["starting"]].copy()
-    starters["real_xpts"] = starters["id"].map(real_per_gw[gws[0]]).fillna(0)
-    # Captain guardrail: only consider starters within 1 real expected point of the best one.
-    best_real = starters["real_xpts"].max()
-    starters["captain_ok"] = starters["real_xpts"] >= best_real - CAPTAIN_TOLERANCE
-    starters = starters.sort_values(["captain_ok", "xpts"], ascending=False)
-    # Bench: the spare goalkeeper first (FPL rule), then outfield players, best first.
-    bench = xi[~xi["starting"]]
-    bench = pd.concat([bench[bench["position"] == "GK"],
-                       bench[bench["position"] != "GK"].sort_values("xpts", ascending=False)])
+    starters, bench = lineup(ids, positions, next_gw, real_per_gw[gws[0]], info)
 
     # ---- transfers
     base = squad_value(ids, per_gw, positions)
