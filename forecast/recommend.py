@@ -23,6 +23,7 @@ import fpl_data
 
 HIT_COST = 4
 HIT_MARGIN = 2        # a hit must gain at least 4 + 2 points to be suggested
+CAPTAIN_TOLERANCE = 1.0  # chase mode: captain may give up at most 1 real expected point
 CANDIDATES_PER_POSITION = 40
 FORMATION_MIN = {"GK": 1, "DEF": 3, "MID": 2, "FWD": 1}
 FORMATION_MAX = {"GK": 1, "DEF": 5, "MID": 5, "FWD": 3}
@@ -78,8 +79,13 @@ def squad_value(ids: list, per_gw: pd.DataFrame, positions: dict) -> float:
 
 
 def recommend(squad: pd.DataFrame, players: pd.DataFrame, forecasts: pd.DataFrame,
-              money: float, free: int) -> dict:
+              money: float, free: int, real_forecasts: pd.DataFrame | None = None) -> dict:
+    """`forecasts` are the scores to optimise (plain xPts, or chase scores).
+    `real_forecasts` (chase mode only) are the plain xPts, used as guardrails so that
+    upside never costs too many real expected points."""
     gws = sorted(forecasts["gw"].unique())
+    real = real_forecasts if real_forecasts is not None else forecasts
+    real_per_gw = {gw: g.groupby("player_id")["xpts"].sum().to_dict() for gw, g in real.groupby("gw")}
     per_player_gw = forecasts.groupby(["gw", "player_id"])["xpts"].sum()
     per_gw = {gw: per_player_gw.loc[gw].to_dict() for gw in gws}
     horizon = per_player_gw.groupby("player_id").sum()
@@ -93,7 +99,12 @@ def recommend(squad: pd.DataFrame, players: pd.DataFrame, forecasts: pd.DataFram
     df = pd.DataFrame({"id": ids, "position": [positions[i] for i in ids],
                        "xpts": [next_gw.get(i, 0.0) for i in ids]})
     xi = best_xi(df).merge(info[["name", "team"]], left_on="id", right_index=True)
-    starters = xi[xi["starting"]].sort_values("xpts", ascending=False)
+    starters = xi[xi["starting"]].copy()
+    starters["real_xpts"] = starters["id"].map(real_per_gw[gws[0]]).fillna(0)
+    # Captain guardrail: only consider starters within 1 real expected point of the best one.
+    best_real = starters["real_xpts"].max()
+    starters["captain_ok"] = starters["real_xpts"] >= best_real - CAPTAIN_TOLERANCE
+    starters = starters.sort_values(["captain_ok", "xpts"], ascending=False)
     # Bench: the spare goalkeeper first (FPL rule), then outfield players, best first.
     bench = xi[~xi["starting"]]
     bench = pd.concat([bench[bench["position"] == "GK"],
@@ -145,11 +156,19 @@ def recommend(squad: pd.DataFrame, players: pd.DataFrame, forecasts: pd.DataFram
                         "hit": HIT_COST * max(0, 2 - free)})
     # A points hit is only worth it if it beats the best free option by a clear margin,
     # because forecasts are uncertain and the 4 points are certain.
+    # In chase mode, hits are judged on REAL expected points (a -4 is real points), so
+    # chasing never makes a hit look cheaper than it is.
+    real_base = squad_value(ids, real_per_gw, positions)
     for o in options:
+        new_ids = list(ids)
+        for m in o["moves"]:
+            new_ids = [m["in"] if i == m["out"] else i for i in new_ids]
+        o["real_gain"] = squad_value(new_ids, real_per_gw, positions) - real_base
         o["net"] = o["gain"] - o["hit"]
-    best_free = max(o["net"] for o in options if o["hit"] == 0)
+        o["real_net"] = o["real_gain"] - o["hit"]
+    best_free = max(o["real_net"] for o in options if o["hit"] == 0)
     for o in options:
-        o["ok"] = o["hit"] == 0 or o["net"] > best_free + HIT_MARGIN
+        o["ok"] = o["hit"] == 0 or o["real_net"] > best_free + HIT_MARGIN
     best = max([o for o in options if o["ok"]], key=lambda o: o["net"])
 
     def describe(pid):
@@ -168,3 +187,41 @@ def recommend(squad: pd.DataFrame, players: pd.DataFrame, forecasts: pd.DataFram
         "best": best["label"],
         "top_singles": [{**m, "out_info": describe(m["out"]), "in_info": describe(m["in"])} for m in singles[:8]],
     }
+
+
+# ---------------------------------------------------------------- chase mode
+UPSIDE_WEIGHT = 0.3
+
+
+def rival_ownership(league: pd.DataFrame, my_team_id: int, gw: int) -> tuple[dict, int]:
+    """Share of the managers above you in your league who own each player: {player id: 0..1}.
+
+    If you're top, it uses everyone else in the league instead.
+    """
+    me = league.loc[league["team_id"] == my_team_id, "rank"]
+    my_rank = int(me.iloc[0]) if len(me) else len(league) + 1
+    rivals = league[(league["rank"] < my_rank) & (league["team_id"] != my_team_id)]
+    if rivals.empty:
+        rivals = league[league["team_id"] != my_team_id]
+    counts: dict = {}
+    for tid in rivals["team_id"]:
+        for p in fpl_data._get(f"entry/{tid}/event/{gw}/picks/")["picks"]:
+            counts[p["element"]] = counts.get(p["element"], 0) + 1
+    return {pid: n / len(rivals) for pid, n in counts.items()}, len(rivals)
+
+
+def chase_forecasts(forecasts: pd.DataFrame, ownership: dict) -> pd.DataFrame:
+    """Re-score every player for chasing: expected points plus a bonus for upside
+    that your rivals don't share.
+
+    chase score = xPts + 0.3 x (best-case score - xPts) x (share of rivals who DON'T own him)
+
+    Why: when you're behind, you need weeks where you gain a lot on the people above you.
+    A big haul from a player they also own doesn't change the gap; a big haul from a
+    player they don't own does. Expected points still count in full, so this never
+    recommends a clearly worse player just because he's unowned.
+    """
+    f = forecasts.copy()
+    not_owned = 1 - f["player_id"].map(ownership).fillna(0)
+    f["xpts"] = f["xpts"] + UPSIDE_WEIGHT * (f["high"] - f["xpts"]).clip(lower=0) * not_owned
+    return f

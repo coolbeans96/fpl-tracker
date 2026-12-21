@@ -41,7 +41,9 @@ def load():
     players = fpl_data.players_table(bootstrap)
     fixtures = fpl_data.fixtures_table(bootstrap)
     gw = fpl_data.current_gameweek(bootstrap)
-    return players, fixtures, gw
+    upcoming = [e for e in bootstrap["events"] if e["is_next"]]
+    deadline = (upcoming[0]["name"], upcoming[0]["deadline_time"]) if upcoming else None
+    return players, fixtures, gw, deadline
 
 
 @st.cache_data(ttl=30 * 60)
@@ -79,9 +81,18 @@ def load_transfer_facts(gw):
     return recommend.bank(MY_TEAM_ID, gw), recommend.free_transfers(MY_TEAM_ID)
 
 
+@st.cache_data(ttl=30 * 60, show_spinner="Checking which players your rivals own…")
+def load_rival_ownership(league, gw):
+    return recommend.rival_ownership(league, MY_TEAM_ID, gw)
+
+
 @st.cache_data(ttl=30 * 60, show_spinner="Working out the best moves…")
-def load_recommendations(squad, players, money, free):
-    return recommend.recommend(squad, players, pd.read_csv(FORECASTS), money, free)
+def load_recommendations(squad, players, money, free, ownership=None):
+    forecasts = pd.read_csv(FORECASTS)
+    if ownership is None:
+        return recommend.recommend(squad, players, forecasts, money, free)
+    return recommend.recommend(squad, players, recommend.chase_forecasts(forecasts, ownership),
+                               money, free, real_forecasts=forecasts)
 
 
 @st.cache_data(ttl=30 * 60)
@@ -89,11 +100,13 @@ def load_league_odds(league, gw):
     return league_odds.league_odds(league, gw)
 
 
-players, fixtures, gw = load()
+players, fixtures, gw, deadline = load()
 info, squad, league = load_my_stuff(gw, players)
 
 st.title("⚽ FPL Tracker")
 st.caption(f"Data from the official FPL feed · Gameweek {gw}")
+if deadline:
+    ui.deadline_banner(*deadline)
 
 col1, col2, col3 = st.columns(3)
 col1.metric("Team", info["name"])
@@ -133,11 +146,21 @@ with tab_team:
 
     st.divider()
     money, estimated_free = load_transfer_facts(gw)
-    free = st.number_input("Free transfers available (estimated, correct it if needed)",
+    c1, c2 = st.columns([1, 1])
+    mode = c1.segmented_control(
+        "Strategy", ["Safe", "Chase"], default="Safe", key="strategy",
+        help="Safe = most expected points. Chase = also rewards big-upside players that the managers "
+             "above you in your league don't own, to help you climb.")
+    free = c2.number_input("Free transfers available (estimated, correct it if needed)",
                            min_value=0, max_value=5, value=estimated_free, step=1, key="free_transfers")
-    rec = load_recommendations(squad[["id", "team", "position"]], players, money, int(free))
+    ownership, n_rivals = (load_rival_ownership(league, gw) if mode == "Chase" else (None, 0))
+    rec = load_recommendations(squad[["id", "team", "position"]], players, money, int(free), ownership)
+    if mode == "Chase":
+        st.info(f"Chase mode: scores below are **chase scores**, which are expected points plus a bonus for "
+                f"upside that the {n_rivals} managers above you don't share. Rival ownership is shown for each move.")
     current_captain = squad.loc[squad["role"] == "Captain", "name"].iloc[0]
-    recommend_page.render(rec, set(squad.loc[squad["slot"] <= 11, "id"]), current_captain, money, int(free))
+    recommend_page.render(rec, set(squad.loc[squad["slot"] <= 11, "id"]), current_captain, money, int(free),
+                          ownership)
 
 with tab_forecast:
     forecast_page.render(set(squad["id"]))
