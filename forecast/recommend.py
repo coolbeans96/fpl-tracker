@@ -49,18 +49,28 @@ def bank(team_id: int, gw: int) -> float:
     return fpl_data._get(f"entry/{team_id}/event/{gw}/picks/")["entry_history"]["bank"] / 10
 
 
-def best_xi(xpts: pd.DataFrame) -> pd.DataFrame:
-    """Pick 11 from 15 players (columns: id, position, xpts) under formation rules."""
-    ranked = xpts.sort_values("xpts", ascending=False)
+def _pick_xi(items: list[tuple]) -> set:
+    """The 11 ids to start, from (id, position, xpts) tuples, under formation rules.
+
+    Plain Python (no tables) because the transfer search calls this thousands of times.
+    """
+    ranked = sorted(items, key=lambda x: -x[2] if x[2] == x[2] else float("inf"))  # stable; blanks last
     chosen = []
     for pos, n in FORMATION_MIN.items():
-        chosen += ranked[ranked["position"] == pos].head(n)["id"].tolist()
+        chosen += [i for i, p, _ in ranked if p == pos][:n]
     counts = dict(FORMATION_MIN)
-    for _, p in ranked[~ranked["id"].isin(chosen)].iterrows():
+    taken = set(chosen)
+    for i, p, _ in ranked:
         if len(chosen) == 11:
             break
-        if counts[p["position"]] < FORMATION_MAX[p["position"]]:
-            chosen.append(p["id"]); counts[p["position"]] += 1
+        if i not in taken and counts[p] < FORMATION_MAX[p]:
+            chosen.append(i); taken.add(i); counts[p] += 1
+    return taken
+
+
+def best_xi(xpts: pd.DataFrame) -> pd.DataFrame:
+    """Pick 11 from 15 players (columns: id, position, xpts) under formation rules."""
+    chosen = _pick_xi(list(zip(xpts["id"], xpts["position"], xpts["xpts"])))
     out = xpts.copy()
     out["starting"] = out["id"].isin(chosen)
     return out
@@ -92,11 +102,11 @@ def squad_value(ids: list, per_gw: pd.DataFrame, positions: dict) -> float:
     """Expected points over the horizon: each week's best XI plus the captain's double."""
     total = 0.0
     for gw, g in per_gw.items():
-        df = pd.DataFrame({"id": ids, "position": [positions[i] for i in ids],
-                           "xpts": [g.get(i, 0.0) for i in ids]})
-        xi = best_xi(df)
-        starters = xi[xi["starting"]]["xpts"]
-        total += starters.sum() + starters.max()
+        items = [(i, positions[i], g.get(i, 0.0)) for i in ids]
+        items = [(i, p, x if x == x else 0.0) for i, p, x in items]  # blank = 0, as before
+        chosen = _pick_xi(items)
+        starters = [x for i, _, x in items if i in chosen]
+        total += sum(starters) + max(starters)
     return total
 
 
@@ -214,6 +224,7 @@ def rival_ownership(league: pd.DataFrame, my_team_id: int, gw: int) -> tuple[dic
     if rivals.empty:
         rivals = league[league["team_id"] != my_team_id]
     counts: dict = {}
+    fpl_data.prefetch([f"entry/{tid}/event/{gw}/picks/" for tid in rivals["team_id"]])
     for tid in rivals["team_id"]:
         for p in fpl_data._get(f"entry/{tid}/event/{gw}/picks/")["picks"]:
             counts[p["element"]] = counts.get(p["element"], 0) + 1

@@ -39,6 +39,8 @@ def league_odds(league: pd.DataFrame, gw: int, seed: int = 0) -> pd.DataFrame:
     forecasts = pd.read_csv(DATA / "forecasts.csv")
     remaining = LAST_GW - gw
     rows = []
+    fpl_data.prefetch([f"entry/{t}/history/" for t in league["team_id"]]
+                      + [f"entry/{t}/event/{gw}/picks/" for t in league["team_id"]])
     for _, m in league.iterrows():
         hist = pd.DataFrame(fpl_data._get(f"entry/{m['team_id']}/history/")["current"])
         weekly = hist["points"] - hist["event_transfers_cost"]

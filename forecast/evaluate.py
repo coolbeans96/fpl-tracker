@@ -69,5 +69,8 @@ def evaluate(rows: pd.DataFrame, return_predictions: bool = False):
 
 if __name__ == "__main__":
     import pandas as pd
+    import fpl_data
+    from forecast import setpieces
     from forecast.history import build_history
-    print(json.dumps(evaluate(model.build_features(build_history())), indent=2))
+    _, honest = setpieces.takers(fpl_data.get_bootstrap())
+    print(json.dumps(evaluate(setpieces.attach(model.build_features(build_history()), honest)), indent=2))

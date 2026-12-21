@@ -12,6 +12,7 @@ Plain-English summary:
 - To keep it quick it only keeps the 6 most promising plans after each week ("beam search").
 """
 
+from collections import Counter
 from itertools import combinations
 
 import pandas as pd
@@ -53,20 +54,21 @@ class Evaluator:
 def _moves(ev, ids, bank, gw, info, pool_by_pos):
     """Best single and double transfers for a squad, judged from gameweek `gw` onwards."""
     base = ev.value(ids, gw)
-    clubs = info.loc[ids, "team"].value_counts().to_dict()
+    # Plain dictionaries instead of table lookups: this loop runs thousands of times.
+    team, price, position = info["team"].to_dict(), info["price"].to_dict(), info["position"].to_dict()
+    clubs = Counter(team[i] for i in ids)
     singles = []
     for out_id in ids:
-        pos, out_team, out_price = info.at[out_id, "position"], info.at[out_id, "team"], info.at[out_id, "price"]
+        pos, out_team, out_price = position[out_id], team[out_id], price[out_id]
         for in_id in pool_by_pos[pos]:
             if in_id in ids:
                 continue
-            p = info.loc[in_id]
-            if p["price"] > bank + out_price + 1e-9:
+            if price[in_id] > bank + out_price + 1e-9:
                 continue
-            if p["team"] != out_team and clubs.get(p["team"], 0) >= 3:
+            if team[in_id] != out_team and clubs.get(team[in_id], 0) >= 3:
                 continue
             new = [in_id if i == out_id else i for i in ids]
-            singles.append((ev.value(new, gw) - base, [(out_id, in_id)], p["price"] - out_price))
+            singles.append((ev.value(new, gw) - base, [(out_id, in_id)], price[in_id] - out_price))
     singles.sort(key=lambda m: m[0], reverse=True)
     doubles = []
     for a, b in combinations(singles[:20], 2):
@@ -74,7 +76,7 @@ def _moves(ev, ids, bank, gw, info, pool_by_pos):
         if o1 == o2 or i1 == i2 or a[2] + b[2] > bank + 1e-9:
             continue
         new = [i1 if i == o1 else i2 if i == o2 else i for i in ids]
-        if info.loc[new, "team"].value_counts().max() > 3:
+        if max(Counter(team[i] for i in new).values()) > 3:
             continue
         doubles.append((ev.value(new, gw) - base, [(o1, i1), (o2, i2)], a[2] + b[2]))
     doubles.sort(key=lambda m: m[0], reverse=True)
