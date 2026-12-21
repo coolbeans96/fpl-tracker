@@ -28,7 +28,11 @@ WINDOWS = [3, 6]
 
 FEATURES = (
     ["position_code", "was_home", "value", "matches_so_far",
-     "season_xg_per90", "season_xa_per90", "season_points_per_match", "season_minutes_per_match"]
+     "season_xg_per90", "season_xa_per90", "season_points_per_match", "season_minutes_per_match",
+     # Minutes / rotation signals: did he play last time, how often he starts and plays 90,
+     # how much rest his team has had, and how much the manager has been rotating lately.
+     "minutes_last1", "starts_last1", "season_start_share", "full90_share_last6",
+     "team_rest_days", "team_rotation_last3"]
     + [f"{s}_last{w}" for s in ROLLING_STATS for w in WINDOWS]
     + ["team_xg_for_last6", "team_xg_against_last6", "team_goals_for_last6", "team_goals_against_last6",
        "opp_xg_for_last6", "opp_xg_against_last6", "opp_goals_for_last6", "opp_goals_against_last6"]
@@ -76,6 +80,11 @@ def build_features(hist: pd.DataFrame, future: pd.DataFrame | None = None) -> pd
         for w in WINDOWS:
             rows[f"{s}_last{w}"] = g[s].transform(lambda x, w=w: x.shift(1).rolling(w, min_periods=1).mean())
 
+    rows["minutes_last1"] = g["minutes"].shift(1)
+    rows["starts_last1"] = g["starts"].shift(1)
+    rows["_full90"] = (rows["minutes"] >= 89).astype(float).where(~rows["is_future"])
+    rows["full90_share_last6"] = g["_full90"].transform(lambda x: x.shift(1).rolling(6, min_periods=1).mean())
+
     rows["matches_so_far"] = g.cumcount()
     cum = lambda col: g[col].transform(lambda x: x.shift(1).fillna(0).cumsum())
     mins = cum("minutes")
@@ -83,6 +92,7 @@ def build_features(hist: pd.DataFrame, future: pd.DataFrame | None = None) -> pd
     rows["season_xa_per90"] = cum("expected_assists") / mins.where(mins > 0) * 90
     rows["season_points_per_match"] = cum("total_points") / rows["matches_so_far"].where(rows["matches_so_far"] > 0)
     rows["season_minutes_per_match"] = mins / rows["matches_so_far"].where(rows["matches_so_far"] > 0)
+    rows["season_start_share"] = cum("starts") / rows["matches_so_far"].where(rows["matches_so_far"] > 0)
 
     # Future rows: every upcoming match uses the player's form as it is today
     # (the state just after his most recent match).
@@ -98,9 +108,40 @@ def build_features(hist: pd.DataFrame, future: pd.DataFrame | None = None) -> pd
                       on=["season", "fixture", "team"], how="left")
     rows = rows.merge(team.rename(columns=lambda c: {"team": "opponent"}.get(c, c if c in ("season", "fixture") else f"opp_{c}")),
                       on=["season", "fixture", "opponent"], how="left")
+    rows = rows.merge(_team_schedule(hist, future), on=["season", "fixture", "team"], how="left")
     rows["position_code"] = rows["position"].map(POSITION_CODE)
     rows["was_home"] = rows["was_home"].astype(int)
-    return rows
+    return rows.drop(columns=["_full90"])
+
+
+def _team_schedule(hist: pd.DataFrame, future: pd.DataFrame) -> pd.DataFrame:
+    """Rest days before each match, and how many starters the team changed recently."""
+    games = pd.concat([hist[["season", "fixture", "team", "kickoff_time"]].assign(is_future=False),
+                       future[["season", "fixture", "team", "kickoff_time"]].assign(is_future=True)]
+                      ).drop_duplicates(["season", "fixture", "team"])
+    games = games.sort_values("kickoff_time")
+    games["team_rest_days"] = (games.groupby(["season", "team"])["kickoff_time"].diff()
+                               .dt.total_seconds().div(86400).clip(upper=14))
+
+    # Rotation: number of starters changed from the team's previous match (past matches only).
+    starters = (hist[hist["starts"] == 1].groupby(["season", "fixture", "team", "kickoff_time"])["player_id"]
+                .apply(frozenset).reset_index().sort_values("kickoff_time"))
+    starters["changes"] = [
+        len(cur - prev) if isinstance(prev, frozenset) else float("nan")
+        for cur, prev in zip(starters["player_id"],
+                             starters.groupby(["season", "team"])["player_id"].shift(1))
+    ]
+    starters["team_rotation_last3"] = (starters.groupby(["season", "team"])["changes"]
+                                       .transform(lambda x: x.shift(1).rolling(3, min_periods=1).mean()))
+    games = games.merge(starters[["season", "fixture", "team", "team_rotation_last3"]],
+                        on=["season", "fixture", "team"], how="left")
+    # Future matches use the team's most recent rotation level.
+    latest = (starters.groupby(["season", "team"])["changes"]
+              .apply(lambda x: x.tail(3).mean()).rename("latest_rotation").reset_index())
+    games = games.merge(latest, on=["season", "team"], how="left")
+    is_future = games["is_future"].astype(bool)
+    games.loc[is_future, "team_rotation_last3"] = games.loc[is_future, "latest_rotation"]
+    return games[["season", "fixture", "team", "team_rest_days", "team_rotation_last3"]]
 
 
 # ---------------------------------------------------------------- models
