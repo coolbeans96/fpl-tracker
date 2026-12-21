@@ -38,7 +38,8 @@ def render(players: pd.DataFrame) -> None:
         five = (fc.groupby(["team", "name"])["xpts"].sum().reset_index()
                 .sort_values("xpts", ascending=False).groupby("team").head(5))
         best = five.groupby("team").agg(names=("name", ", ".join), total=("xpts", "sum"))
-        sim["best five (model)"] = sim["team"].map(best["names"] + "  +" + best["total"].round(1).astype(str))
+        sim["best five (model)"] = sim["team"].map(best["names"])
+        sim["best five xPts"] = sim["team"].map(best["total"].round(1))
 
     sim["now"] = sim["points_now"].astype(str) + " pts (" + sim["played"].astype(str) + " pl)"
     sim["range 5–95"] = sim["points_p5"].astype(str) + "–" + sim["points_p95"].astype(str)
@@ -46,11 +47,20 @@ def render(players: pd.DataFrame) -> None:
     pct = lambda label: st.column_config.ProgressColumn(label, min_value=0, max_value=100, format="%.1f%%")
     st.dataframe(
         sim[["#", "team", "out", "now", "proj_points", "range 5–95", "title_pct", "top4_pct",
-             "relegation_pct", "attack", "defence"] + (["best five (model)"] if "best five (model)" in sim else [])],
+             "relegation_pct", "attack", "defence"]],
         hide_index=True, width="stretch",
-        column_config={"proj_points": st.column_config.NumberColumn("projected pts", format="%.1f"),
-                       "title_pct": pct("title"), "top4_pct": pct("top 4"), "relegation_pct": pct("relegated")},
+        column_config={"team": "Team", "out": "Injuries", "now": "Now",
+                       "proj_points": st.column_config.NumberColumn("Projected pts", format="%.1f"),
+                       "range 5–95": "Likely range (90%)",
+                       "title_pct": pct("Title"), "top4_pct": pct("Top 4"), "relegation_pct": pct("Relegated"),
+                       "attack": "Attack", "defence": "Defence"},
     )
+    if "best five (model)" in sim:
+        st.markdown("#### Best five players per team (model, next 5 GWs)")
+        st.dataframe(sim[["team", "best five (model)", "best five xPts"]], hide_index=True, width="stretch",
+                     column_config={"team": "Team",
+                                    "best five (model)": st.column_config.TextColumn("Players", width="large"),
+                                    "best five xPts": st.column_config.NumberColumn("Combined xPts", format="%.1f")})
 
     odds_path = DATA / "fixture_odds.csv"
     if odds_path.exists():
@@ -60,9 +70,10 @@ def render(players: pd.DataFrame) -> None:
         o = odds[odds["gameweek"] == gw].copy()
         o["match"] = o["home"] + " v " + o["away"]
         o["expected score"] = o["xg_home"].round(1).astype(str) + " – " + o["xg_away"].round(1).astype(str)
-        o["home clean sheet"] = (o["cs_home"] * 100).round(0)
-        o["away clean sheet"] = (o["cs_away"] * 100).round(0)
-        st.dataframe(o[["match", "expected score", "home clean sheet", "away clean sheet"]], hide_index=True,
+        o["Home clean sheet"] = (o["cs_home"] * 100).round(0)
+        o["Away clean sheet"] = (o["cs_away"] * 100).round(0)
+        st.dataframe(o[["match", "expected score", "Home clean sheet", "Away clean sheet"]], hide_index=True,
                      width="stretch", column_config={
-                         "home clean sheet": st.column_config.ProgressColumn(min_value=0, max_value=100, format="%d%%"),
-                         "away clean sheet": st.column_config.ProgressColumn(min_value=0, max_value=100, format="%d%%")})
+                         "match": "Match", "expected score": "Expected score (xG)",
+                         "Home clean sheet": st.column_config.ProgressColumn(min_value=0, max_value=100, format="%d%%"),
+                         "Away clean sheet": st.column_config.ProgressColumn(min_value=0, max_value=100, format="%d%%")})

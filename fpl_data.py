@@ -73,6 +73,7 @@ def players_table(bootstrap: dict) -> pd.DataFrame:
         "form": "form",
         "selected_by_percent": "owned_%",
         "availability": "availability",
+        "status": "status",
         "chance_of_playing_next_round": "chance_next_gw_%",
         "news": "news",
         "news_added": "news_updated",
@@ -149,3 +150,9 @@ def availability_table(bootstrap: dict) -> pd.DataFrame:
     # The feed leaves "chance" empty when a player is fully fit. Call that 100%.
     table["chance_next_gw"] = table["chance_next_gw"].fillna(100).astype(int)
     return table
+
+
+def live_points(gameweek: int) -> dict:
+    """Points each player has scored so far in a gameweek: {player id: points}."""
+    data = _get(f"event/{gameweek}/live/")
+    return {e["id"]: e["stats"]["total_points"] for e in data["elements"]}

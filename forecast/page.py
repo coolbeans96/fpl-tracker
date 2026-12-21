@@ -15,6 +15,8 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+import ui
+
 DATA = Path(__file__).resolve().parent.parent / "data"
 
 
@@ -57,7 +59,7 @@ def render(squad_ids: set) -> None:
         return
     f = pd.read_csv(path)
     report = json.loads((DATA / "model_report.json").read_text())
-    st.caption(f"Machine-learning forecast · updated {report['generated_at'][:16].replace('T', ' ')} UTC · "
+    st.caption(f"Machine-learning forecast · updated {ui.fmt_time(pd.Timestamp(report['generated_at']))} · "
                "adjusted for FPL's official injury flags")
     _accuracy_box(report)
 
@@ -92,7 +94,14 @@ def render(squad_ids: set) -> None:
         shown = shown[shown["mine"] == "⭐"]
     cols = (["mine", "name", "team", "position", "price", f"Next {len(gws)} GWs"]
             + [c for g in gws for c in (f"GW{g}", f"GW{g} opp")] + [f"GW{next_gw} range"])
+    labels = {"mine": st.column_config.TextColumn("", width="small"), "name": "Player", "team": "Team",
+              "position": "Pos", "price": st.column_config.NumberColumn("Price", format="£%.1fm"),
+              f"Next {len(gws)} GWs": st.column_config.NumberColumn(f"Next {len(gws)} GWs xPts", format="%.1f")}
+    for g in gws:
+        labels[f"GW{g}"] = st.column_config.NumberColumn(f"GW{g} xPts", format="%.1f")
+        labels[f"GW{g} opp"] = f"GW{g} vs"
+    labels[f"GW{next_gw} range"] = f"GW{next_gw} likely range"
     st.dataframe(shown.sort_values(sort_by, ascending=False)[cols], hide_index=True, width="stretch",
-                 column_config={"mine": st.column_config.TextColumn("", width="small")})
+                 column_config=labels)
     st.caption(f"xPts = expected FPL points. GW{next_gw} range = where 80% of outcomes should land. "
                "Most ranges start at 0 because any player can be benched or injured on the day.")
