@@ -9,6 +9,11 @@ Plain-English summary:
   which are like spreadsheets that the rest of the app can work with.
 """
 
+import copy
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+
 import requests
 import pandas as pd
 
@@ -31,11 +36,31 @@ STATUS = {
 }
 
 
+# A short memory of recent answers, so several tabs asking for the same page
+# (e.g. a rival's picks) within a couple of minutes only cost one request.
+_CACHE: dict[str, tuple[float, object]] = {}
+_CACHE_SECONDS = 120
+_LOCK = threading.Lock()
+
+
 def _get(path: str) -> dict | list:
     """Ask the FPL feed for one page of data and return it."""
+    with _LOCK:
+        hit = _CACHE.get(path)
+    if hit and time.time() - hit[0] < _CACHE_SECONDS:
+        return copy.deepcopy(hit[1])
     response = requests.get(f"{BASE_URL}/{path}", headers=HEADERS, timeout=30)
     response.raise_for_status()  # stop with a clear error if the site said no
-    return response.json()
+    data = response.json()
+    with _LOCK:
+        _CACHE[path] = (time.time(), data)
+    return copy.deepcopy(data)
+
+
+def prefetch(paths: list[str]) -> None:
+    """Fetch several pages at once (in parallel) so the loops that follow are instant."""
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(_get, paths))
 
 
 def get_bootstrap() -> dict:

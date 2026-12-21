@@ -22,7 +22,7 @@ from pathlib import Path
 import pandas as pd
 
 import fpl_data
-from forecast import evaluate, model, teams
+from forecast import evaluate, model, setpieces, teams
 from forecast.history import CURRENT_SEASON, build_history
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -79,9 +79,12 @@ def main() -> None:
     future = upcoming_rows(bootstrap, horizon=LAST_GW - next_gw + 1)
 
     rows = model.build_features(hist, future.drop(columns=["status", "chance"]))
+    live_takers, honest_takers = setpieces.takers(bootstrap)
+    # The honest test uses last season's set-piece takers; training and forecasts use today's.
+    report, backtest = evaluate.evaluate(setpieces.attach(rows[~rows["is_future"]], honest_takers),
+                                         return_predictions=True)
+    rows = setpieces.attach(rows, live_takers)
     past = rows[~rows["is_future"]]
-
-    report, backtest = evaluate.evaluate(past, return_predictions=True)
     # What the model (trained only on past seasons) would have predicted for each gameweek
     # this season; the Scorecard tab uses it for gameweeks before archiving started.
     backtest.round(2).to_csv(DATA / "backtest_predictions.csv.gz", index=False)

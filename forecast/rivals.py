@@ -15,6 +15,8 @@ CHIPS = {"wildcard": "Wildcard", "freehit": "Free Hit", "bboost": "Bench Boost",
 
 def gameweek_report(league: pd.DataFrame, gw: int, names: dict, live: dict) -> pd.DataFrame:
     rows = []
+    fpl_data.prefetch([f"entry/{t}/event/{gw}/picks/" for t in league["team_id"]]
+                      + [f"entry/{t}/transfers/" for t in league["team_id"]])
     for _, m in league.iterrows():
         tid = m["team_id"]
         picks = fpl_data._get(f"entry/{tid}/event/{gw}/picks/")

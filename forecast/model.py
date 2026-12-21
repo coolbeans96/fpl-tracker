@@ -32,7 +32,9 @@ FEATURES = (
      # Minutes / rotation signals: did he play last time, how often he starts and plays 90,
      # how much rest his team has had, and how much the manager has been rotating lately.
      "minutes_last1", "starts_last1", "season_start_share", "full90_share_last6",
-     "team_rest_days", "team_rotation_last3"]
+     "team_rest_days", "team_rotation_last3",
+     # Set pieces: first-choice penalty, direct free-kick and corner taker (see setpieces.py).
+     "pen_taker", "fk_taker", "corner_taker"]
     + [f"{s}_last{w}" for s in ROLLING_STATS for w in WINDOWS]
     + ["team_xg_for_last6", "team_xg_against_last6", "team_goals_for_last6", "team_goals_against_last6",
        "opp_xg_for_last6", "opp_xg_against_last6", "opp_goals_for_last6", "opp_goals_against_last6"]
@@ -96,7 +98,8 @@ def build_features(hist: pd.DataFrame, future: pd.DataFrame | None = None) -> pd
 
     # Future rows: every upcoming match uses the player's form as it is today
     # (the state just after his most recent match).
-    player_cols = [c for c in FEATURES if c not in ("was_home", "position_code", "value")
+    player_cols = [c for c in FEATURES if c not in ("was_home", "position_code", "value",
+                                                    "pen_taker", "fk_taker", "corner_taker")
                    and not c.startswith(("team_", "opp_"))]
     fut = rows["is_future"]
     if fut.any():
