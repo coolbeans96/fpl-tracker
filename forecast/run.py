@@ -81,7 +81,10 @@ def main() -> None:
     rows = model.build_features(hist, future.drop(columns=["status", "chance"]))
     past = rows[~rows["is_future"]]
 
-    report = evaluate.evaluate(past)
+    report, backtest = evaluate.evaluate(past, return_predictions=True)
+    # What the model (trained only on past seasons) would have predicted for each gameweek
+    # this season; the Scorecard tab uses it for gameweeks before archiving started.
+    backtest.round(2).to_csv(DATA / "backtest_predictions.csv.gz", index=False)
     models = model.train(past)
 
     fut = rows[rows["is_future"]].merge(future[["player_id", "fixture", "status", "chance"]],
@@ -96,6 +99,13 @@ def main() -> None:
     DATA.mkdir(exist_ok=True)
     out = out.sort_values(["gw", "xpts"], ascending=[True, False])
     out[out["gw"] < next_gw + HORIZON].to_csv(DATA / "forecasts.csv", index=False)
+    # Archive the forecast for the next gameweek. It's overwritten every day until the
+    # deadline passes, so what stays is the last forecast made before the deadline.
+    archive = DATA / "archive"
+    archive.mkdir(exist_ok=True)
+    (out[out["gw"] == next_gw].groupby("player_id", as_index=False)
+     .agg(name=("name", "first"), team=("team", "first"), xpts=("xpts", "sum"))
+     .round(2).to_csv(archive / f"gw{next_gw}_forecast.csv", index=False))
     # Rest-of-season forecasts for the chip planner (less precise the further out they go).
     out[["gw", "player_id", "team", "opponent", "xpts", "high"]].round(2).to_csv(
         DATA / "forecasts_season.csv.gz", index=False)

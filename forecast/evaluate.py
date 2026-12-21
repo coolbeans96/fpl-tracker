@@ -31,11 +31,12 @@ def _scores(df: pd.DataFrame, col: str) -> dict:
     return {"average_error": round(err, 3), "ranking_accuracy": round(rank, 3), "top20_avg_points": round(top20, 2)}
 
 
-def evaluate(rows: pd.DataFrame) -> dict:
+def evaluate(rows: pd.DataFrame, return_predictions: bool = False):
     train_rows = rows[rows["season"] != CURRENT_SEASON]
     test_rows = rows[(rows["season"] == CURRENT_SEASON) & rows["total_points"].notna()].copy()
     models = model.train(train_rows)
     test = model.predict(models, test_rows)
+    all_test = test
     # Players who had left the league or never featured add nothing but easy zeros.
     test = test[test["minutes_last6"].fillna(0) > 0]
 
@@ -58,6 +59,11 @@ def evaluate(rows: pd.DataFrame) -> dict:
             "ml_model": _scores(both, "xpts"),
             "fpl_official_xp": _scores(both, "xP"),
         }
+    if return_predictions:
+        preds = (all_test.groupby(["gw", "player_id"], as_index=False)
+                 .agg(name=("name", "first"), team=("team", "first"), xpts=("xpts", "sum"),
+                      actual=("total_points", "sum")))
+        return report, preds
     return report
 
 

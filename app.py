@@ -20,7 +20,7 @@ import streamlit as st
 
 import fpl_data
 import ui
-from forecast import chips, chips_page, differentials_page, league_odds
+from forecast import chips, chips_page, differentials_page, league_odds, rivals, scorecard_page
 from forecast import page as forecast_page
 from forecast import rankings_page
 from forecast import recommend, recommend_page
@@ -45,7 +45,7 @@ def load():
     deadline = (upcoming[0]["name"], upcoming[0]["deadline_time"]) if upcoming else None
     next_gw = upcoming[0]["id"] if upcoming else gw
     chip_table = chips.chips_left(bootstrap, MY_TEAM_ID, next_gw)
-    return players, fixtures, gw, deadline, next_gw, chip_table
+    return players, fixtures, gw, deadline, next_gw, chip_table, bootstrap["events"]
 
 
 @st.cache_data(ttl=30 * 60)
@@ -153,26 +153,48 @@ def planned_squad_ui(squad, players, rec, money, free, next_gw):
 
 
 @st.cache_data(ttl=30 * 60)
+def live_points(gw):
+    return fpl_data.live_points(gw)
+
+
+@st.cache_data(ttl=6 * 3600)
+def my_picks(gw):
+    try:
+        return [p["element"] for p in fpl_data._get(f"entry/{MY_TEAM_ID}/event/{gw}/picks/")["picks"]]
+    except Exception:
+        return []
+
+
+@st.cache_data(ttl=30 * 60, show_spinner="Loading what everyone did…")
+def load_rivals(league, gw, names):
+    return rivals.gameweek_report(league, gw, names, live_points(gw))
+
+
+@st.cache_data(ttl=30 * 60)
 def load_league_odds(league, gw):
     return league_odds.league_odds(league, gw)
 
 
-players, fixtures, gw, deadline, next_gw, chip_table = load()
+players, fixtures, gw, deadline, next_gw, chip_table, events = load()
 info, squad, league = load_my_stuff(gw, players)
 
 st.title("⚽ FPL Tracker")
 st.caption(f"Data from the official FPL feed · Gameweek {gw}")
 if deadline:
     ui.deadline_banner(*deadline)
+    st.download_button(
+        "📅 Add all deadlines to my phone calendar (alert 24h before)",
+        ui.deadlines_calendar(events, next_gw), file_name="fpl-deadlines.ics", mime="text/calendar",
+        help="Open the downloaded file on your phone and tap Add. Re-download if FPL ever moves a deadline.")
 
 col1, col2, col3 = st.columns(3)
 col1.metric("Team", info["name"])
 col2.metric("Overall points", info["summary_overall_points"])
 col3.metric("Overall rank", f"{info['summary_overall_rank']:,}")
 
-(tab_team, tab_forecast, tab_diff, tab_chips, tab_rankings, tab_monitor, tab_league, tab_players,
- tab_fixtures) = st.tabs(["My team", "Forecasts", "Differentials", "Chips", "Power rankings", "Injury monitor",
-                          "My league", "All players", "Fixtures"])
+(tab_team, tab_forecast, tab_diff, tab_chips, tab_rankings, tab_monitor, tab_league, tab_score,
+ tab_players, tab_fixtures) = st.tabs(["My team", "Forecasts", "Differentials", "Chips", "Power rankings",
+                                       "Injury monitor", "My league", "Scorecard", "All players", "Fixtures"])
 
 with tab_team:
     st.subheader(f"Your squad · gameweek {gw}")
@@ -276,6 +298,16 @@ with tab_league:
         hide_index=True, width="stretch",
     )
 
+    st.subheader("Rival tracker")
+    started = [e["id"] for e in events if e["finished"] or e["is_current"]]
+    rgw = st.selectbox("Gameweek", sorted(started, reverse=True), key="rival_gw")
+    names = dict(zip(players["id"], players["name"]))
+    report = load_rivals(league, rgw, names)
+    st.dataframe(report, hide_index=True, width="stretch", column_config={
+        "manager": "Manager", "team": "Team", "gw_points": f"GW{rgw} pts (after hits)",
+        "captain": "Captain (pts)", "chip": "Chip", "transfers": st.column_config.TextColumn("Transfers", width="large"),
+        "hits": "Hits", "bench_points": "Bench pts", "total": "Total"})
+
     st.subheader("Who's going to win it? (10,000 simulated finishes)")
     st.caption("Each manager's future weekly score = half their season average, half the model's forecast "
                "for their current squad. It can't know future transfers or chips.")
@@ -290,6 +322,9 @@ with tab_league:
                        "proj_final": "Projected final", "win_pct": pct("Win"),
                        "top3_pct": pct("Top 3"), "last_pct": pct("Last")},
     )
+
+with tab_score:
+    scorecard_page.render([e["id"] for e in events if e["finished"]], live_points, my_picks)
 
 with tab_players:
     st.subheader("Every player")
