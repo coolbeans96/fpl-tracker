@@ -14,6 +14,7 @@ import pandas as pd
 import streamlit as st
 
 import fpl_data
+import ui
 
 CHANGES = Path(__file__).resolve().parent.parent / "data" / "availability_changes.csv"
 
@@ -31,7 +32,7 @@ def _next_fixture_by_team(fixtures: pd.DataFrame) -> dict:
     upcoming = upcoming[upcoming["kickoff"] > pd.Timestamp.now(tz="UTC")].sort_values("kickoff")
     nxt = {}
     for _, f in upcoming.iterrows():
-        label = f"{f['home']} v {f['away']} · {f['kickoff']:%a %d %b %H:%M} UTC"
+        label = f"{f['home']} v {f['away']} · {ui.fmt_time(f['kickoff'])}"
         for team in (f["home"], f["away"]):
             nxt.setdefault(team, (f["kickoff"], label))
     return nxt
@@ -39,7 +40,8 @@ def _next_fixture_by_team(fixtures: pd.DataFrame) -> dict:
 
 def render(players: pd.DataFrame, fixtures: pd.DataFrame, my_ids: set) -> None:
     st.subheader("Injury & availability monitor")
-    st.caption("Source: official FPL availability flags, checked every hour. ⭐ = in your squad.")
+    st.caption(f"Source: official FPL availability flags, checked every hour. ⭐ = in your squad. "
+               f"Times in your time zone ({ui.local_tz()}).")
 
     c1, c2, c3, c4 = st.columns([2, 2, 1.4, 1.6])
     search = c1.text_input("Search player or team")
@@ -79,7 +81,7 @@ def render(players: pd.DataFrame, fixtures: pd.DataFrame, my_ids: set) -> None:
             for _, p in news.iterrows():
                 star = "⭐ " if p["id"] in my_ids else ""
                 st.markdown(f"{star}**{p['name']}** ({p['team']}) · {BADGE.get(p['availability'], '')} "
-                            f"· {p['news']}  \n<small>{p['when']:%a %d %b %H:%M} UTC</small>",
+                            f"· {p['news']}  \n<small>{ui.fmt_time(p['when'])}</small>",
                             unsafe_allow_html=True)
         else:
             st.caption(f"{len(changes)} changes")
@@ -90,7 +92,7 @@ def render(players: pd.DataFrame, fixtures: pd.DataFrame, my_ids: set) -> None:
                 st.markdown(
                     f"{star}**{c['name']}** ({c['team']}) · `{c['change']}` · {move}  \n"
                     f"{c['new_news'] or '_no news line_'}  \n"
-                    f"<small>{c['when']:%a %d %b %H:%M} UTC"
+                    f"<small>{ui.fmt_time(c['when'])}"
                     + (f" · was: {c['old_news']}" if c['old_news'] and c['old_news'] != c['new_news'] else "")
                     + "</small>",
                     unsafe_allow_html=True,
@@ -118,4 +120,4 @@ def render(players: pd.DataFrame, fixtures: pd.DataFrame, my_ids: set) -> None:
                     chance = p["chance_next_gw_%"]
                     chance_txt = f" · {int(chance)}% chance" if pd.notna(chance) else ""
                     st.markdown(f"{star}**{p['name']}** ({p['team']}) · {BADGE.get(p['availability'], '')}"
-                                f"{chance_txt}  \n<small>{p['news']}</small>", unsafe_allow_html=True)
+                                f"{chance_txt}  \n<small>{p['news'] or ''}</small>", unsafe_allow_html=True)

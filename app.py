@@ -8,14 +8,16 @@ Plain-English summary:
 - Data is fetched from the FPL feed and remembered ("cached") for
   30 minutes, so the page is fast and we don't hammer the FPL site.
 
-Step 2: show the raw data. Step 3: the injury monitor tab (monitor/page.py).
-Step 4: the Forecasts tab (forecast/page.py). Recommendations come later.
+Tabs: My team (pitch view), Forecasts (forecast/page.py), Power rankings
+(forecast/rankings_page.py), Injury monitor (monitor/page.py), My league,
+All players and Fixtures. Display helpers live in ui.py.
 """
 
 import pandas as pd
 import streamlit as st
 
 import fpl_data
+import ui
 from forecast import league_odds
 from forecast import page as forecast_page
 from forecast import rankings_page
@@ -42,7 +44,29 @@ def load_my_stuff(gw, players):
     info = fpl_data.team_info(MY_TEAM_ID)
     squad = fpl_data.my_team(MY_TEAM_ID, gw, players)
     league = fpl_data.league_standings(MY_LEAGUE_ID)
+    live = fpl_data.live_points(gw)
+    squad["gw_points"] = squad["id"].map(live).fillna(0).astype(int)
     return info, squad, league
+
+
+def next_fixture_labels(fixtures: pd.DataFrame) -> dict:
+    """Each team's next opponent, e.g. {'LIV': 'HUL (A)'}."""
+    up = fixtures[pd.to_datetime(fixtures["kickoff_time"], utc=True) > pd.Timestamp.now(tz="UTC")]
+    labels = {}
+    for _, f in up.sort_values("kickoff_time").iterrows():
+        labels.setdefault(f["home"], f"{f['away']} (H)")
+        labels.setdefault(f["away"], f"{f['home']} (A)")
+    return labels
+
+
+def next_gw_forecast() -> dict:
+    """Each player's forecast points for the next gameweek: {player id: xPts}."""
+    try:
+        fc = pd.read_csv("data/forecasts.csv")
+    except FileNotFoundError:
+        return {}
+    nxt = fc[fc["gw"] == fc["gw"].min()]
+    return nxt.groupby("player_id")["xpts"].sum().round(1).to_dict()
 
 
 @st.cache_data(ttl=30 * 60)
@@ -66,12 +90,31 @@ tab_team, tab_forecast, tab_rankings, tab_monitor, tab_league, tab_players, tab_
 )
 
 with tab_team:
-    st.subheader(f"Your squad for gameweek {gw}")
-    st.dataframe(
-        squad[["role", "name", "team", "position", "price", "points",
-               "form", "xG", "xA", "availability", "news"]],
-        hide_index=True, width="stretch",
-    )
+    st.subheader(f"Your squad · gameweek {gw}")
+    c1, c2 = st.columns([1, 2])
+    view = c1.segmented_control("View", ["Pitch", "List"], default="Pitch", key="team_view")
+    show = c2.segmented_control("Show under each player",
+                                ["GW points", "Next fixture", "Forecast next GW", "Price"],
+                                default="GW points", key="team_show")
+    nxt = next_fixture_labels(fixtures)
+    xp = next_gw_forecast()
+    # Captain's points count double (triple with the Triple Captain chip), as on the FPL site.
+    squad["GW points"] = (squad["gw_points"] * squad["multiplier"].clip(lower=1)).astype(str)
+    squad["Next fixture"] = squad["team"].map(nxt).fillna("No fixture")
+    squad["Forecast next GW"] = squad["id"].map(xp).map(lambda v: f"{v:.1f} xPts" if pd.notna(v) else "–")
+    squad["Price"] = squad["price"].map(lambda v: f"£{v:.1f}m")
+    if view == "List":
+        st.dataframe(
+            squad[["role", "name", "team", "position", "Price", "GW points", "Next fixture",
+                   "Forecast next GW", "points", "form", "xG", "xA", "availability", "news"]]
+            .rename(columns={"role": "Role", "name": "Player", "team": "Team", "position": "Pos",
+                             "points": "Season pts", "form": "Form", "availability": "Status", "news": "News"}),
+            hide_index=True, width="stretch",
+        )
+    else:
+        st.html(ui.pitch(squad, show or "GW points"))
+        st.caption("C = captain, V = vice-captain. A yellow or red tag means FPL has flagged the player "
+                   "(the number is the chance of playing). Hover over a player to read the news.")
 
 with tab_forecast:
     forecast_page.render(set(squad["id"]))
@@ -84,7 +127,11 @@ with tab_monitor:
 
 with tab_league:
     st.subheader("Mini-league standings")
-    st.dataframe(league.drop(columns="team_id"), hide_index=True, width="stretch")
+    st.dataframe(
+        league.drop(columns="team_id").rename(columns={
+            "rank": "Rank", "team": "Team", "manager": "Manager", "this_gw": f"GW{gw} pts", "total": "Total"}),
+        hide_index=True, width="stretch",
+    )
 
     st.subheader("Who's going to win it? (10,000 simulated finishes)")
     st.caption("Each manager's future weekly score = half their season average, half the model's forecast "
@@ -94,10 +141,11 @@ with tab_league:
     st.dataframe(
         odds[["team", "manager", "total", "season_avg", "squad_forecast", "proj_final", "win_pct", "top3_pct", "last_pct"]],
         hide_index=True, width="stretch",
-        column_config={"season_avg": st.column_config.NumberColumn("avg / GW", format="%.1f"),
-                       "squad_forecast": st.column_config.NumberColumn("squad xPts / GW", format="%.1f"),
-                       "proj_final": "projected final", "win_pct": pct("win"),
-                       "top3_pct": pct("top 3"), "last_pct": pct("last")},
+        column_config={"team": "Team", "manager": "Manager", "total": "Points now",
+                       "season_avg": st.column_config.NumberColumn("Avg per GW", format="%.1f"),
+                       "squad_forecast": st.column_config.NumberColumn("Squad forecast per GW", format="%.1f"),
+                       "proj_final": "Projected final", "win_pct": pct("Win"),
+                       "top3_pct": pct("Top 3"), "last_pct": pct("Last")},
     )
 
 with tab_players:
@@ -107,12 +155,34 @@ with tab_players:
     top_price = float(players["price"].max())
     max_price = st.slider("Max price (£m)", 3.5, top_price, top_price, 0.1)
     shown = players[players["position"].isin(position) & (players["price"] <= max_price)]
-    st.dataframe(shown.sort_values("points", ascending=False).drop(columns="id"),
-                 hide_index=True, width="stretch")
+    shown = shown.assign(news=shown["news"].fillna(""),
+                         news_updated=ui.to_local(shown["news_updated"]).dt.strftime("%d %b %H:%M").fillna(""))
+    st.dataframe(
+        shown.sort_values("points", ascending=False)[
+            ["name", "team", "position", "price", "points", "minutes", "xG", "xA", "xGI", "form",
+             "owned_%", "availability", "chance_next_gw_%", "news", "news_updated"]],
+        hide_index=True, width="stretch",
+        column_config={
+            "name": "Player", "team": "Team", "position": "Pos",
+            "price": st.column_config.NumberColumn("Price", format="£%.1fm"),
+            "points": "Points", "minutes": "Minutes", "form": "Form",
+            "owned_%": st.column_config.NumberColumn("Owned", format="%.1f%%"),
+            "availability": "Status",
+            "chance_next_gw_%": st.column_config.NumberColumn("Chance next GW", format="%d%%"),
+            "news": st.column_config.TextColumn("News", width="large"),
+            "news_updated": "News updated",
+        },
+    )
 
 with tab_fixtures:
     st.subheader("Upcoming fixtures (difficulty 1 = easy, 5 = hard)")
     kickoff = pd.to_datetime(fixtures["kickoff_time"], utc=True)
-    upcoming = fixtures[kickoff > pd.Timestamp.now(tz="UTC")].head(40)
-    st.dataframe(upcoming.drop(columns=["finished", "team_h_score", "team_a_score"]),
-                 hide_index=True, width="stretch")
+    upcoming = fixtures[kickoff > pd.Timestamp.now(tz="UTC")].head(40).copy()
+    upcoming["kickoff"] = ui.to_local(upcoming["kickoff_time"]).dt.strftime("%a %d %b, %H:%M")
+    st.caption(f"Kick-off times in your time zone ({ui.local_tz()}).")
+    st.dataframe(
+        upcoming[["gameweek", "kickoff", "home", "away", "team_h_difficulty", "team_a_difficulty"]],
+        hide_index=True, width="stretch",
+        column_config={"gameweek": "GW", "kickoff": "Kick-off", "home": "Home", "away": "Away",
+                       "team_h_difficulty": "Home team's difficulty", "team_a_difficulty": "Away team's difficulty"},
+    )
