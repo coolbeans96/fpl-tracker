@@ -128,3 +128,28 @@ function tick() {{
 }}
 tick(); setInterval(tick, 15000);
 </script>""", unsafe_allow_javascript=True)
+
+
+def deadlines_calendar(events: list[dict], from_gw: int) -> str:
+    """An .ics calendar file with every remaining FPL deadline and an alert 24 hours before each."""
+    stamp = pd.Timestamp.now(tz="UTC").strftime("%Y%m%dT%H%M%SZ")
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//fpl-tracker//deadlines//EN", "CALSCALE:GREGORIAN",
+             "X-WR-CALNAME:FPL deadlines"]
+    for e in events:
+        if e["id"] < from_gw:
+            continue
+        start = pd.Timestamp(e["deadline_time"]).tz_convert("UTC")
+        lines += [
+            "BEGIN:VEVENT",
+            f"UID:fpl-deadline-gw{e['id']}@fpl-tracker",
+            f"DTSTAMP:{stamp}",
+            f"DTSTART:{start:%Y%m%dT%H%M%SZ}",
+            f"DTEND:{start + pd.Timedelta(minutes=30):%Y%m%dT%H%M%SZ}",
+            f"SUMMARY:FPL {e['name']} deadline",
+            "DESCRIPTION:Transfers, captain and chips must be set before this time.",
+            "BEGIN:VALARM", "ACTION:DISPLAY", f"DESCRIPTION:FPL {e['name']} deadline in 24 hours",
+            "TRIGGER:-PT24H", "END:VALARM",
+            "END:VEVENT",
+        ]
+    lines.append("END:VCALENDAR")
+    return "\r\n".join(lines) + "\r\n"
