@@ -20,7 +20,7 @@ import streamlit as st
 
 import fpl_data
 import ui
-from forecast import chips, chips_page, league_odds
+from forecast import chips, chips_page, differentials_page, league_odds
 from forecast import page as forecast_page
 from forecast import rankings_page
 from forecast import recommend, recommend_page
@@ -115,38 +115,14 @@ col1.metric("Team", info["name"])
 col2.metric("Overall points", info["summary_overall_points"])
 col3.metric("Overall rank", f"{info['summary_overall_rank']:,}")
 
-tab_team, tab_forecast, tab_chips, tab_rankings, tab_monitor, tab_league, tab_players, tab_fixtures = st.tabs(
-    ["My team", "Forecasts", "Chips", "Power rankings", "Injury monitor", "My league", "All players", "Fixtures"]
-)
+(tab_team, tab_forecast, tab_diff, tab_chips, tab_rankings, tab_monitor, tab_league, tab_players,
+ tab_fixtures) = st.tabs(["My team", "Forecasts", "Differentials", "Chips", "Power rankings", "Injury monitor",
+                          "My league", "All players", "Fixtures"])
 
 with tab_team:
     st.subheader(f"Your squad · gameweek {gw}")
-    c1, c2 = st.columns([1, 2])
-    view = c1.segmented_control("View", ["Pitch", "List"], default="Pitch", key="team_view")
-    show = c2.segmented_control("Show under each player",
-                                ["GW points", "Next fixture", "Forecast next GW", "Price"],
-                                default="GW points", key="team_show")
-    nxt = next_fixture_labels(fixtures)
-    xp = next_gw_forecast()
-    # Captain's points count double (triple with the Triple Captain chip), as on the FPL site.
-    squad["GW points"] = (squad["gw_points"] * squad["multiplier"].clip(lower=1)).astype(str)
-    squad["Next fixture"] = squad["team"].map(nxt).fillna("No fixture")
-    squad["Forecast next GW"] = squad["id"].map(xp).map(lambda v: f"{v:.1f} xPts" if pd.notna(v) else "–")
-    squad["Price"] = squad["price"].map(lambda v: f"£{v:.1f}m")
-    if view == "List":
-        st.dataframe(
-            squad[["role", "name", "team", "position", "Price", "GW points", "Next fixture",
-                   "Forecast next GW", "points", "form", "xG", "xA", "availability", "news"]]
-            .rename(columns={"role": "Role", "name": "Player", "team": "Team", "position": "Pos",
-                             "points": "Season pts", "form": "Form", "availability": "Status", "news": "News"}),
-            hide_index=True, width="stretch",
-        )
-    else:
-        st.html(ui.pitch(squad, show or "GW points"))
-        st.caption("C = captain, V = vice-captain. A yellow or red tag means FPL has flagged the player "
-                   "(the number is the chance of playing). Hover over a player to read the news.")
 
-    st.divider()
+    # Recommendations first, so the pitch can also show the recommended line-up.
     money, estimated_free = load_transfer_facts(gw)
     c1, c2 = st.columns([1, 1])
     mode = c1.segmented_control(
@@ -157,6 +133,49 @@ with tab_team:
                            min_value=0, max_value=5, value=estimated_free, step=1, key="free_transfers")
     ownership, n_rivals = (load_rival_ownership(league, gw) if mode == "Chase" else (None, 0))
     rec = load_recommendations(squad[["id", "team", "position"]], players, money, int(free), ownership)
+
+    c1, c2 = st.columns([1, 2])
+    view = c1.segmented_control("View", ["Current", f"Recommended GW{next_gw}", "List"],
+                                default="Current", key="team_view")
+    show = c2.segmented_control("Show under each player",
+                                ["GW points", "Next fixture", "Forecast next GW", "Ownership", "Price"],
+                                default="GW points", key="team_show")
+    nxt = next_fixture_labels(fixtures)
+    xp = next_gw_forecast()
+    # Captain's points count double (triple with the Triple Captain chip), as on the FPL site.
+    squad["GW points"] = (squad["gw_points"] * squad["multiplier"].clip(lower=1)).astype(str)
+    squad["Next fixture"] = squad["team"].map(nxt).fillna("No fixture")
+    squad["Forecast next GW"] = squad["id"].map(xp).map(lambda v: f"{v:.1f} xPts" if pd.notna(v) else "–")
+    squad["Ownership"] = squad["owned_%"].map(lambda v: f"{v:.1f}% owned")
+    squad["Price"] = squad["price"].map(lambda v: f"£{v:.1f}m")
+
+    if view == "List":
+        st.dataframe(
+            squad[["role", "name", "team", "position", "Price", "GW points", "Next fixture",
+                   "Forecast next GW", "owned_%", "points", "form", "xG", "xA", "availability", "news"]]
+            .rename(columns={"role": "Role", "name": "Player", "team": "Team", "position": "Pos",
+                             "owned_%": "Owned %", "points": "Season pts", "form": "Form",
+                             "availability": "Status", "news": "News"}),
+            hide_index=True, width="stretch",
+        )
+    elif view == "Current":
+        st.html(ui.pitch(squad, show or "GW points"))
+    else:
+        # Re-arrange the squad into the recommended XI, bench order and captaincy.
+        order = rec["starters"]["id"].tolist() + rec["bench"]["id"].tolist()
+        recommended = squad.set_index("id").loc[order].reset_index()
+        recommended["slot"] = range(1, 16)
+        recommended["role"] = ["Starting"] * 11 + ["Bench"] * 4
+        recommended.loc[recommended["id"] == rec["captain"]["id"], "role"] = "Captain"
+        recommended.loc[recommended["id"] == rec["vice"]["id"], "role"] = "Vice-captain"
+        st.html(ui.pitch(recommended, show or "Forecast next GW"))
+        st.caption(f"The model's best line-up for GW{next_gw} with your current 15 players "
+                   "(before any transfers). Bench is in substitution order.")
+    if view != "List":
+        st.caption("C = captain, V = vice-captain. A yellow or red tag means FPL has flagged the player "
+                   "(the number is the chance of playing). Hover over a player to read the news.")
+
+    st.divider()
     if mode == "Chase":
         st.info(f"Chase mode: scores below are **chase scores**, which are expected points plus a bonus for "
                 f"upside that the {n_rivals} managers above you don't share. Rival ownership is shown for each move.")
@@ -166,6 +185,9 @@ with tab_team:
 
 with tab_forecast:
     forecast_page.render(set(squad["id"]))
+
+with tab_diff:
+    differentials_page.render(players, set(squad["id"]))
 
 with tab_chips:
     chips_page.render(squad[["id", "team", "position"]], chip_table, fixtures, next_gw)
