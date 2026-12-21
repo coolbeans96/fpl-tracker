@@ -1,0 +1,35 @@
+# Retrains the points model and refreshes forecasts once a day, for free.
+name: Daily forecasts
+
+on:
+  schedule:
+    - cron: "30 5 * * *"   # 05:30 UTC every day
+  workflow_dispatch:         # adds a "Run workflow" button on GitHub
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-commits       # never runs at the same moment as another data job
+  cancel-in-progress: false
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m forecast.run
+      - name: Save forecasts
+        run: |
+          git config user.name "fpl-tracker bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet && echo "No changes" && exit 0
+          git commit -m "Daily forecasts"
+          git pull --rebase
+          git push
