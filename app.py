@@ -8,14 +8,15 @@ Plain-English summary:
 - Data is fetched from the FPL feed and remembered ("cached") for
   30 minutes, so the page is fast and we don't hammer the FPL site.
 
-Step 2 scope: show the raw data so we can check it's right.
-Injury monitor, forecasts and recommendations come in later steps.
+Step 2: show the raw data. Step 3: the injury monitor tab (monitor/page.py).
+Forecasts and recommendations come in later steps.
 """
 
 import pandas as pd
 import streamlit as st
 
 import fpl_data
+from monitor import page as monitor_page
 
 # Your settings. Change these numbers if you ever want to track another team.
 MY_TEAM_ID = 5112857
@@ -52,8 +53,8 @@ col1.metric("Team", info["name"])
 col2.metric("Overall points", info["summary_overall_points"])
 col3.metric("Overall rank", f"{info['summary_overall_rank']:,}")
 
-tab_team, tab_league, tab_players, tab_fixtures = st.tabs(
-    ["My team", "My league", "All players", "Fixtures"]
+tab_team, tab_monitor, tab_league, tab_players, tab_fixtures = st.tabs(
+    ["My team", "Injury monitor", "My league", "All players", "Fixtures"]
 )
 
 with tab_team:
@@ -63,6 +64,9 @@ with tab_team:
                "form", "xG", "xA", "availability", "news"]],
         hide_index=True, width="stretch",
     )
+
+with tab_monitor:
+    monitor_page.render(players, fixtures, set(squad["id"]))
 
 with tab_league:
     st.subheader("Mini-league standings")

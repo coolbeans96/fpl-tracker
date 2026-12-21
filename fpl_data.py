@@ -127,3 +127,25 @@ def league_standings(league_id: int) -> pd.DataFrame:
         columns={"entry_name": "team", "player_name": "manager",
                  "event_total": "this_gw", "entry": "team_id"}
     )
+
+
+def availability_table(bootstrap: dict) -> pd.DataFrame:
+    """Every player's availability right now: status, chance of playing, and news.
+
+    This is what the injury monitor saves every hour, so it can spot changes.
+    """
+    players = pd.DataFrame(bootstrap["elements"])
+    teams = {t["id"]: t["short_name"] for t in bootstrap["teams"]}
+    table = pd.DataFrame({
+        "id": players["id"],
+        "name": players["web_name"],
+        "team": players["team"].map(teams),
+        "position": players["element_type"].map(POSITIONS),
+        "status": players["status"],
+        "chance_next_gw": players["chance_of_playing_next_round"],
+        "news": players["news"].fillna(""),
+        "news_added": players["news_added"],
+    })
+    # The feed leaves "chance" empty when a player is fully fit. Call that 100%.
+    table["chance_next_gw"] = table["chance_next_gw"].fillna(100).astype(int)
+    return table
