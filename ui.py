@@ -100,3 +100,31 @@ def pitch(squad: pd.DataFrame, value_col: str) -> str:
                   + '</div><div class="bench-title">Substitutes</div></div>')
     return (PITCH_CSS + '<div class="pitch"><div class="box"></div><div class="halfway"></div>'
             '<div class="circle"></div>' + rows + "</div>" + bench_html)
+
+
+def deadline_banner(gw_name: str, deadline_iso: str) -> None:
+    """A live countdown to the next FPL deadline, ticking every second, shown in the viewer's time zone."""
+    st.html(f"""
+<div id="cd" style="font-family:'Source Sans Pro',sans-serif;background:linear-gradient(90deg,#2b2d42,#3d405b);
+     color:#fff;border-radius:12px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;
+     flex-wrap:wrap;gap:8px">
+  <div><div style="font-size:13px;opacity:.75">{html.escape(gw_name)} deadline</div>
+       <div id="when" style="font-size:15px;font-weight:600"></div></div>
+  <div id="left" style="font-size:26px;font-weight:700;letter-spacing:.5px"></div>
+</div>
+<script>
+const deadline = new Date("{deadline_iso}");
+document.getElementById("when").textContent = deadline.toLocaleString(undefined,
+  {{weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}});
+function tick() {{
+  let s = Math.max(0, Math.floor((deadline - new Date()) / 1000));
+  const d = Math.floor(s / 86400); s -= d * 86400;
+  const h = Math.floor(s / 3600); s -= h * 3600;
+  const m = Math.floor(s / 60); s -= m * 60;
+  const el = document.getElementById("left");
+  el.textContent = (deadline - new Date()) <= 0 ? "Deadline passed"
+                 : `${{d}}d ${{String(h).padStart(2,"0")}}h ${{String(m).padStart(2,"0")}}m ${{String(s).padStart(2,"0")}}s`;
+  el.style.color = (deadline - new Date()) < 24*3600*1000 ? "#ffb703" : "#fff";
+}}
+tick(); setInterval(tick, 1000);
+</script>""", unsafe_allow_javascript=True)
