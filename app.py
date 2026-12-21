@@ -220,6 +220,17 @@ with tab_team:
 
     planned_ids, planned_moves = planned_squad_ui(squad, players, rec, money, int(free), next_gw)
 
+    # Best XI, captain and bench for the planned squad (current players plus any planned
+    # transfers). The pitch AND the recommendations below both use this, so they always agree.
+    fc = pd.read_csv(FORECASTS)
+    real_next = fc[fc["gw"] == fc["gw"].min()].groupby("player_id")["xpts"].sum().to_dict()
+    scored = recommend.chase_forecasts(fc, ownership) if ownership is not None else fc
+    scores = scored[scored["gw"] == scored["gw"].min()].groupby("player_id")["xpts"].sum().to_dict()
+    info = players.set_index("id")
+    starters, bench = recommend.lineup(planned_ids, info["position"].to_dict(), scores, real_next, info)
+    rec = {**rec, "starters": starters, "bench": bench,
+           "captain": starters.iloc[0].to_dict(), "vice": starters.iloc[1].to_dict()}
+
     c1, c2 = st.columns([1, 2])
     view = c1.segmented_control("View", ["Current", f"Recommended GW{next_gw}", "List"],
                                 default="Current", key="team_view")
@@ -247,13 +258,6 @@ with tab_team:
     elif view == "Current":
         st.html(ui.pitch(squad, show or "GW points"))
     else:
-        # Best XI for the planned squad (current players plus any planned transfers).
-        fc = pd.read_csv(FORECASTS)
-        real_next = fc[fc["gw"] == fc["gw"].min()].groupby("player_id")["xpts"].sum().to_dict()
-        scored = recommend.chase_forecasts(fc, ownership) if ownership is not None else fc
-        scores = scored[scored["gw"] == scored["gw"].min()].groupby("player_id")["xpts"].sum().to_dict()
-        info = players.set_index("id")
-        starters, bench = recommend.lineup(planned_ids, info["position"].to_dict(), scores, real_next, info)
         order = starters["id"].tolist() + bench["id"].tolist()
         recommended = players.set_index("id").loc[order].reset_index()
         recommended["GW points"] = recommended["id"].map(dict(zip(squad["id"], squad["GW points"]))).fillna("new")
@@ -279,6 +283,9 @@ with tab_team:
         st.info(f"Chase mode: scores below are **chase scores**, which are expected points plus a bonus for "
                 f"upside that the {n_rivals} managers above you don't share. Rival ownership is shown for each move.")
     current_captain = squad.loc[squad["role"] == "Captain", "name"].iloc[0]
+    if planned_moves:
+        st.caption("Captain and best XI below include your planned transfers: "
+                   + ", ".join(f"{info.at[o, 'name']} ➜ {info.at[i, 'name']}" for o, i in planned_moves) + ".")
     recommend_page.render(rec, set(squad.loc[squad["slot"] <= 11, "id"]), current_captain, money, int(free),
                           ownership)
 
