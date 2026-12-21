@@ -13,6 +13,8 @@ Tabs: My team (pitch view), Forecasts (forecast/page.py), Power rankings
 All players and Fixtures. Display helpers live in ui.py.
 """
 
+from pathlib import Path
+
 import pandas as pd
 import streamlit as st
 
@@ -21,11 +23,14 @@ import ui
 from forecast import league_odds
 from forecast import page as forecast_page
 from forecast import rankings_page
+from forecast import recommend, recommend_page
 from monitor import page as monitor_page
 
 # Your settings. Change these numbers if you ever want to track another team.
 MY_TEAM_ID = 5112857
 MY_LEAGUE_ID = 1097798
+
+FORECASTS = Path(__file__).resolve().parent / "data" / "forecasts.csv"
 
 st.set_page_config(page_title="FPL Tracker", page_icon="⚽", layout="wide")
 
@@ -62,11 +67,21 @@ def next_fixture_labels(fixtures: pd.DataFrame) -> dict:
 def next_gw_forecast() -> dict:
     """Each player's forecast points for the next gameweek: {player id: xPts}."""
     try:
-        fc = pd.read_csv("data/forecasts.csv")
+        fc = pd.read_csv(FORECASTS)
     except FileNotFoundError:
         return {}
     nxt = fc[fc["gw"] == fc["gw"].min()]
     return nxt.groupby("player_id")["xpts"].sum().round(1).to_dict()
+
+
+@st.cache_data(ttl=30 * 60)
+def load_transfer_facts(gw):
+    return recommend.bank(MY_TEAM_ID, gw), recommend.free_transfers(MY_TEAM_ID)
+
+
+@st.cache_data(ttl=30 * 60, show_spinner="Working out the best moves…")
+def load_recommendations(squad, players, money, free):
+    return recommend.recommend(squad, players, pd.read_csv(FORECASTS), money, free)
 
 
 @st.cache_data(ttl=30 * 60)
@@ -115,6 +130,14 @@ with tab_team:
         st.html(ui.pitch(squad, show or "GW points"))
         st.caption("C = captain, V = vice-captain. A yellow or red tag means FPL has flagged the player "
                    "(the number is the chance of playing). Hover over a player to read the news.")
+
+    st.divider()
+    money, estimated_free = load_transfer_facts(gw)
+    free = st.number_input("Free transfers available (estimated, correct it if needed)",
+                           min_value=0, max_value=5, value=estimated_free, step=1, key="free_transfers")
+    rec = load_recommendations(squad[["id", "team", "position"]], players, money, int(free))
+    current_captain = squad.loc[squad["role"] == "Captain", "name"].iloc[0]
+    recommend_page.render(rec, set(squad.loc[squad["slot"] <= 11, "id"]), current_captain, money, int(free))
 
 with tab_forecast:
     forecast_page.render(set(squad["id"]))
