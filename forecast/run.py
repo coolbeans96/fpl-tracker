@@ -26,7 +26,8 @@ from forecast import evaluate, model, teams
 from forecast.history import CURRENT_SEASON, build_history
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-HORIZON = 5  # gameweeks ahead
+HORIZON = 5  # gameweeks ahead for the main forecasts
+LAST_GW = 38  # the chip planner looks all the way to the end of the season
 
 
 def upcoming_rows(bootstrap: dict, horizon: int = HORIZON) -> pd.DataFrame:
@@ -74,8 +75,8 @@ def availability_factor(df: pd.DataFrame, next_gw: int) -> pd.Series:
 def main() -> None:
     bootstrap = fpl_data.get_bootstrap()
     hist = build_history()
-    future = upcoming_rows(bootstrap)
-    next_gw = int(future["gw"].min())
+    next_gw = next(gw["id"] for gw in bootstrap["events"] if gw["is_next"])
+    future = upcoming_rows(bootstrap, horizon=LAST_GW - next_gw + 1)
 
     rows = model.build_features(hist, future.drop(columns=["status", "chance"]))
     past = rows[~rows["is_future"]]
@@ -93,7 +94,11 @@ def main() -> None:
     out = fut[["gw", "kickoff_time", "player_id", "name", "position", "team", "opponent",
                "was_home", "value", "xpts", "low", "high", "chance"]]
     DATA.mkdir(exist_ok=True)
-    out.sort_values(["gw", "xpts"], ascending=[True, False]).to_csv(DATA / "forecasts.csv", index=False)
+    out = out.sort_values(["gw", "xpts"], ascending=[True, False])
+    out[out["gw"] < next_gw + HORIZON].to_csv(DATA / "forecasts.csv", index=False)
+    # Rest-of-season forecasts for the chip planner (less precise the further out they go).
+    out[["gw", "player_id", "team", "opponent", "xpts", "high"]].round(2).to_csv(
+        DATA / "forecasts_season.csv.gz", index=False)
 
     # Team ratings, fixture-by-fixture expected goals and the season simulation.
     fixtures = fpl_data.fixtures_table(bootstrap)
