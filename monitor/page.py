@@ -2,7 +2,7 @@
 monitor/page.py: draws the Injury Monitor tab.
 
 Plain-English summary:
-- "Changes" lists every availability change the hourly job has spotted,
+- "Changes" lists every availability change the monitor job has spotted,
   newest first, with your own players starred.
 - "Current report" lists everyone who is flagged right now, grouped by
   their team's next match, so you can see who is missing from each game.
@@ -40,7 +40,7 @@ def _next_fixture_by_team(fixtures: pd.DataFrame) -> dict:
 
 def render(players: pd.DataFrame, fixtures: pd.DataFrame, my_ids: set) -> None:
     st.subheader("Injury & availability monitor")
-    st.caption(f"Source: official FPL availability flags, checked every hour. ⭐ = in your squad. "
+    st.caption(f"Source: official FPL availability flags, checked daily, and every 3 hours in the last 24 hours before a deadline. ⭐ = in your squad. "
                f"Times in your time zone ({ui.local_tz()}).")
 
     c0, c1, c2, c3, c4 = st.columns([1.4, 1.6, 1.6, 1.2, 1.6])
@@ -76,7 +76,7 @@ def render(players: pd.DataFrame, fixtures: pd.DataFrame, my_ids: set) -> None:
             changes = pd.DataFrame()
 
         if changes.empty:
-            st.info("No changes spotted in this period yet. The hourly job builds this history "
+            st.info("No changes spotted in this period yet. The monitor job builds this history "
                     "over time; meanwhile, the latest news below comes from FPL's own timestamps.")
             news = players[players["news"].fillna("") != ""].copy()
             news["when"] = pd.to_datetime(news["news_updated"], utc=True)

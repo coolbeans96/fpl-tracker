@@ -1,10 +1,11 @@
-# Runs the injury monitor every hour, for free, on GitHub's computers.
+# Runs the injury monitor, for free, on GitHub's computers: once a day, and every
+# 3 hours in the 24 hours before a deadline (monitor/should_run.py decides).
 # It saves any availability changes into the data/ folder.
-name: Hourly availability snapshot
+name: Availability snapshot
 
 on:
   schedule:
-    - cron: "7 * * * *"   # 7 minutes past every hour (UTC)
+    - cron: "7 1-22/3 * * *"   # wakes every 3 hours (01:07, 04:07 ... 22:07 UTC)
   workflow_dispatch:       # adds a "Run workflow" button on GitHub
 
 permissions:
@@ -24,13 +25,17 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pandas requests
-      - run: python -m monitor.snapshot
+      - id: check
+        run: python -m monitor.should_run >> "$GITHUB_OUTPUT"
+      - if: steps.check.outputs.run == 'true'
+        run: python -m monitor.snapshot
       - name: Save changes
+        if: steps.check.outputs.run == 'true'
         run: |
           git config user.name "fpl-tracker bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/
           git diff --cached --quiet && echo "No changes" && exit 0
-          git commit -m "Hourly availability snapshot"
+          git commit -m "Availability snapshot"
           git pull --rebase
           git push
