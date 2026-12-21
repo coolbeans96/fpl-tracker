@@ -9,13 +9,14 @@ Plain-English summary:
   30 minutes, so the page is fast and we don't hammer the FPL site.
 
 Step 2: show the raw data. Step 3: the injury monitor tab (monitor/page.py).
-Forecasts and recommendations come in later steps.
+Step 4: the Forecasts tab (forecast/page.py). Recommendations come later.
 """
 
 import pandas as pd
 import streamlit as st
 
 import fpl_data
+from forecast import page as forecast_page
 from monitor import page as monitor_page
 
 # Your settings. Change these numbers if you ever want to track another team.
@@ -53,8 +54,8 @@ col1.metric("Team", info["name"])
 col2.metric("Overall points", info["summary_overall_points"])
 col3.metric("Overall rank", f"{info['summary_overall_rank']:,}")
 
-tab_team, tab_monitor, tab_league, tab_players, tab_fixtures = st.tabs(
-    ["My team", "Injury monitor", "My league", "All players", "Fixtures"]
+tab_team, tab_forecast, tab_monitor, tab_league, tab_players, tab_fixtures = st.tabs(
+    ["My team", "Forecasts", "Injury monitor", "My league", "All players", "Fixtures"]
 )
 
 with tab_team:
@@ -64,6 +65,9 @@ with tab_team:
                "form", "xG", "xA", "availability", "news"]],
         hide_index=True, width="stretch",
     )
+
+with tab_forecast:
+    forecast_page.render(set(squad["id"]))
 
 with tab_monitor:
     monitor_page.render(players, fixtures, set(squad["id"]))

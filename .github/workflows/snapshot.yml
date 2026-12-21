@@ -11,7 +11,7 @@ permissions:
   contents: write          # lets the job save the data files back
 
 concurrency:
-  group: snapshot
+  group: data-commits
   cancel-in-progress: false
 
 jobs:

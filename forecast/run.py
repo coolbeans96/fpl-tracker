@@ -1,0 +1,103 @@
+"""
+forecast/run.py: the daily forecasting job.
+
+Plain-English summary:
+GitHub runs this once a day (see .github/workflows/forecast.yml). It:
+1. rebuilds the match history (past seasons + this season so far),
+2. tests the model on this season, which it hasn't trained on, and saves the scores,
+3. retrains on everything, including this season,
+4. forecasts every player's points for each of the next 5 gameweeks,
+5. adjusts for FPL's official injury flags (the model itself can't know about
+   an injury that happened yesterday), and saves the results to data/.
+
+Run it yourself with:  python -m forecast.run
+"""
+
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pandas as pd
+
+import fpl_data
+from forecast import evaluate, model
+from forecast.history import CURRENT_SEASON, build_history
+
+DATA = Path(__file__).resolve().parent.parent / "data"
+HORIZON = 5  # gameweeks ahead
+
+
+def upcoming_rows(bootstrap: dict, horizon: int = HORIZON) -> pd.DataFrame:
+    """One row per player per upcoming match in the next few gameweeks."""
+    players = pd.DataFrame(bootstrap["elements"])
+    players = players[players["status"] != "u"]  # left the league
+    short = {t["id"]: t["short_name"] for t in bootstrap["teams"]}
+    next_gw = next(gw["id"] for gw in bootstrap["events"] if gw["is_next"])
+
+    fixtures = pd.DataFrame(fpl_data._get("fixtures/?future=1"))
+    fixtures = fixtures[fixtures["event"].between(next_gw, next_gw + horizon - 1)]
+    sides = pd.concat([
+        fixtures.assign(team_id=fixtures["team_h"], opp_id=fixtures["team_a"], was_home=True),
+        fixtures.assign(team_id=fixtures["team_a"], opp_id=fixtures["team_h"], was_home=False),
+    ])
+    rows = players.merge(sides, left_on="team", right_on="team_id", suffixes=("_p", ""))
+    return pd.DataFrame({
+        "season": CURRENT_SEASON,
+        "gw": rows["event"],
+        "kickoff_time": pd.to_datetime(rows["kickoff_time"], utc=True),
+        "fixture": rows["id"],
+        "player_id": rows["id_p"],
+        "name": rows["web_name"],
+        "position": rows["element_type"].map(fpl_data.POSITIONS),
+        "team": rows["team_id"].map(short),
+        "opponent": rows["opp_id"].map(short),
+        "was_home": rows["was_home"],
+        "value": rows["now_cost"],
+        "status": rows["status"],
+        "chance": rows["chance_of_playing_next_round"],
+    })
+
+
+def availability_factor(df: pd.DataFrame, next_gw: int) -> pd.Series:
+    """Scale forecasts by FPL's injury flags.
+
+    Next gameweek: multiply by the official chance of playing (e.g. 75% -> x0.75).
+    Later gameweeks: a player ruled out now (0%) gets half weight, since many return within a few weeks.
+    """
+    chance = df["chance"].fillna(100) / 100
+    later = chance.where(chance > 0, 0.5).clip(upper=1)
+    return chance.where(df["gw"] == next_gw, later)
+
+
+def main() -> None:
+    bootstrap = fpl_data.get_bootstrap()
+    hist = build_history()
+    future = upcoming_rows(bootstrap)
+    next_gw = int(future["gw"].min())
+
+    rows = model.build_features(hist, future.drop(columns=["status", "chance"]))
+    past = rows[~rows["is_future"]]
+
+    report = evaluate.evaluate(past)
+    models = model.train(past)
+
+    fut = rows[rows["is_future"]].merge(future[["player_id", "fixture", "status", "chance"]],
+                                        on=["player_id", "fixture"], how="left")
+    fut = model.predict(models, fut)
+    factor = availability_factor(fut, next_gw)
+    for col in ("xpts", "low", "high"):
+        fut[col] = (fut[col] * factor).round(2)
+
+    out = fut[["gw", "kickoff_time", "player_id", "name", "position", "team", "opponent",
+               "was_home", "value", "xpts", "low", "high", "chance"]]
+    DATA.mkdir(exist_ok=True)
+    out.sort_values(["gw", "xpts"], ascending=[True, False]).to_csv(DATA / "forecasts.csv", index=False)
+
+    report["generated_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    report["forecast_gameweeks"] = [next_gw, next_gw + HORIZON - 1]
+    (DATA / "model_report.json").write_text(json.dumps(report, indent=2))
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()
