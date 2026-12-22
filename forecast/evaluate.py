@@ -23,6 +23,16 @@ import pandas as pd
 from forecast import model
 from forecast.history import ARCHIVE, CURRENT_SEASON
 
+# Share of the model in the next-gameweek blend with FPL's own xP (the rest is FPL's).
+# Chosen on this season's GW2-10 by tuning on odd gameweeks and testing on even ones
+# and vice versa: both halves picked 0.55-0.6.
+MODEL_WEIGHT = 0.55
+
+
+def blend(model_xpts, fpl_xp):
+    return MODEL_WEIGHT * model_xpts + (1 - MODEL_WEIGHT) * fpl_xp
+
+
 def _scores(df: pd.DataFrame, col: str) -> dict:
     err = (df[col] - df["total_points"]).abs().mean()
     per_gw = df.groupby("gw")
@@ -58,6 +68,8 @@ def evaluate(rows: pd.DataFrame, return_predictions: bool = False):
             "gameweeks": f"1-{int(both['gw'].max())}",
             "ml_model": _scores(both, "xpts"),
             "fpl_official_xp": _scores(both, "xP"),
+            # What the app shows for the next gameweek: model and FPL xP blended.
+            "blend": _scores(both.assign(blend=blend(both["xpts"], both["xP"])), "blend"),
         }
     if return_predictions:
         preds = (all_test.groupby(["gw", "player_id"], as_index=False)
