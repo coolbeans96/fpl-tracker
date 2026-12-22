@@ -43,11 +43,17 @@ def _accuracy_box(report: dict) -> None:
                          "Avg error (pts) ↓": c["ml_model"]["average_error"],
                          "Ranking accuracy ↑": c["ml_model"]["ranking_accuracy"],
                          "Top-20 picks avg pts ↑": c["ml_model"]["top20_avg_points"]})
+            if "blend" in c:
+                rows.append({"Method": f"Model + FPL xP blend, GWs {c['gameweeks']} (used for next GW)",
+                             "Avg error (pts) ↓": c["blend"]["average_error"],
+                             "Ranking accuracy ↑": c["blend"]["ranking_accuracy"],
+                             "Top-20 picks avg pts ↑": c["blend"]["top20_avg_points"]})
         st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
         st.caption(
             f"Likely range: the actual score landed inside the shown range {report['range_coverage']:.0%} of the time. "
-            "FPL's own xP is updated close to kick-off with team news, which helps its ranking; "
-            "this model adds team news through FPL's injury flags instead."
+            "FPL's own xP is updated close to kick-off with team news, which helps its ranking. "
+            "The two disagree in useful ways, so next gameweek's forecast mixes them: 55% this model, "
+            "45% FPL's xP. Later gameweeks are this model only (FPL only publishes next week's xP)."
         )
 
 

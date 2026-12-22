@@ -72,6 +72,30 @@ def availability_factor(df: pd.DataFrame, next_gw: int) -> pd.Series:
     return chance.where(df["gw"] == next_gw, later)
 
 
+def blend_fpl_xp(fut: pd.DataFrame, bootstrap: dict, next_gw: int) -> pd.DataFrame:
+    """Next gameweek only: mix the model with FPL's own expected points (ep_next).
+
+    FPL only publishes xP for the next gameweek, so later weeks stay model-only.
+    For a double gameweek, the player's matches are scaled together.
+    """
+    ep = {e["id"]: float(e["ep_next"]) for e in bootstrap["elements"] if e.get("ep_next") not in (None, "")}
+    nxt = fut["gw"] == next_gw
+    model_gw = fut[nxt].groupby("player_id")["xpts"].transform("sum")
+    n_matches = fut[nxt].groupby("player_id")["xpts"].transform("size")
+    fpl = fut.loc[nxt, "player_id"].map(ep)
+    has = fpl.notna()
+    target = evaluate.blend(model_gw, fpl)
+    # Each match keeps its share of the player's week; if the model said 0, split evenly.
+    share = (fut.loc[nxt, "xpts"] / model_gw).where(model_gw > 0, 1 / n_matches)
+    new = (target * share).where(has, fut.loc[nxt, "xpts"])
+    ratio = (new / fut.loc[nxt, "xpts"]).where(fut.loc[nxt, "xpts"] > 0, 1.0)
+    fut.loc[nxt, "low"] = fut.loc[nxt, "low"] * ratio
+    fut.loc[nxt, "high"] = (fut.loc[nxt, "high"] * ratio).clip(lower=new)
+    fut.loc[nxt, "xpts"] = new
+    fut.loc[nxt, "fpl_xp"] = fpl
+    return fut
+
+
 def main() -> None:
     bootstrap = fpl_data.get_bootstrap()
     hist = build_history()
@@ -95,7 +119,9 @@ def main() -> None:
     fut = model.predict(models, fut)
     factor = availability_factor(fut, next_gw)
     for col in ("xpts", "low", "high"):
-        fut[col] = (fut[col] * factor).round(2)
+        fut[col] = fut[col] * factor
+    fut = blend_fpl_xp(fut, bootstrap, next_gw)
+    fut[["xpts", "low", "high"]] = fut[["xpts", "low", "high"]].round(2)
 
     out = fut[["gw", "kickoff_time", "player_id", "name", "position", "team", "opponent",
                "was_home", "value", "xpts", "low", "high", "chance"]]
