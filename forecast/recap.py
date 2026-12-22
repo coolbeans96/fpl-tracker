@@ -90,7 +90,7 @@ def make_recap(league_name: str, gw: int, report: pd.DataFrame, standings: pd.Da
         if y > 1290:
             break
 
-    t(540, 1325, "Made with FPL Tracker · data from the official FPL feed · title odds from 10,000 simulations",
+    t(540, 1325, "Built with Claude Code · data from the official FPL feed · title odds from 10,000 simulations",
       fontsize=10, color=MUTED, ha="center")
     buf = io.BytesIO()
     fig.savefig(buf, format="png", facecolor=BG)
