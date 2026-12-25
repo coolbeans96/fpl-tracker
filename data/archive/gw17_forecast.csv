@@ -218,7 +218,7 @@ player_id,name,team,xpts
 259,Diop,IPS,1.73
 260,Wilson,LEE,2.46
 261,Iwobi,FUL,2.47
-262,Smith Rowe,FUL,0.02
+262,Smith Rowe,FUL,0.03
 263,Kevin,FUL,1.12
 264,Bobb,FUL,0.0
 265,Berge,FUL,2.52
@@ -252,7 +252,7 @@ player_id,name,team,xpts
 302,Button,IPS,0.02
 303,Kipré,IPS,0.33
 304,O'Shea,IPS,2.17
-305,Davis,IPS,1.49
+305,Davis,IPS,1.95
 306,Greaves,IPS,1.46
 308,Furlong,IPS,0.0
 309,Núñez,IPS,0.64
@@ -261,7 +261,7 @@ player_id,name,team,xpts
 313,Clarke,IPS,1.86
 315,Fatawu,IPS,2.21
 316,Emersonn,IPS,1.47
-318,Philogene,IPS,0.28
+318,Philogene,IPS,0.38
 320,Akpom,IPS,1.01
 321,Walle Egeli,IPS,0.02
 323,McAteer,IPS,0.02
@@ -527,7 +527,7 @@ player_id,name,team,xpts
 632,Ansah,HUL,1.81
 633,Ahanor,CRY,0.0
 634,Fernandez-Pardo,NEW,3.56
-635,Larsson,FUL,0.89
+635,Larsson,FUL,1.19
 636,Ángel,FUL,0.79
 637,Vaz,HUL,0.04
 638,Norton-Cuffy,HUL,1.66
