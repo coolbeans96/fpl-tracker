@@ -47,7 +47,7 @@ id,name,team,position,status,chance_next_gw,news,news_added
 49,Iling Jr,AVL,MID,u,0,Has joined Bolton Wanderers on loan for the rest of the season,2026-08-17T13:52:28.532616Z
 50,Burrowes,AVL,MID,a,100,,
 51,George Hemmings,AVL,MID,a,100,,2026-10-10T18:00:10.386738Z
-52,Alysson,AVL,MID,a,100,,2026-09-19T11:30:09.355376Z
+52,Alysson,AVL,MID,d,75,Unspecified injury - 75% chance of playing,2026-12-26T12:00:06.193144Z
 53,Manzambi,AVL,MID,a,100,,2026-11-12T13:00:05.872260Z
 54,Gomes,AVL,MID,s,0,Suspended until 2 Jan,2026-12-21T21:30:05.731548Z
 55,Watkins,AVL,FWD,u,0,Has joined Al Hilal permanently,2026-09-01T13:15:16.698799Z
@@ -69,7 +69,7 @@ id,name,team,position,status,chance_next_gw,news,news_added
 58,Forster,BOU,GK,a,100,,
 59,Dennis,BOU,GK,u,0,Has joined MK Dons permanently,2026-08-27T14:53:48.692835Z
 60,Hill,BOU,DEF,a,100,,
-61,Truffert,BOU,DEF,a,100,,
+61,Truffert,BOU,DEF,s,0,Suspended until 2 Jan,2026-12-26T16:30:06.788154Z
 62,Diakité,BOU,DEF,a,100,,
 63,Milosavljević,BOU,DEF,a,100,,2026-08-06T10:00:10.456051Z
 64,Smith,BOU,DEF,a,100,,
@@ -94,7 +94,7 @@ id,name,team,position,status,chance_next_gw,news,news_added
 573,Sanchez,BOU,DEF,i,0,Ankle injury - Unknown return date,2026-11-05T21:30:08.441541Z
 608,Jebbison,BOU,FWD,a,100,,
 615,Di Gregorio,BOU,GK,a,100,,
-82,Kelleher,BRE,GK,s,0,Suspended until 30 Dec,2026-12-19T13:30:06.583768Z
+82,Kelleher,BRE,GK,a,100,,2026-12-19T13:30:06.583768Z
 83,Valdimarsson,BRE,GK,a,100,,
 84,Collins,BRE,DEF,i,0,Knee injury - Unknown return date,2026-11-16T19:00:05.204970Z
 85,Van den Berg,BRE,DEF,a,100,,2026-08-15T15:30:06.416627Z
@@ -283,8 +283,8 @@ id,name,team,position,status,chance_next_gw,news,news_added
 234,Patterson,EVE,DEF,u,0,Has joined Torino permanently,2026-09-02T16:05:23.326971Z
 235,Aznou,EVE,DEF,u,0,Has joined Malaga on loan for the rest of the season,2026-09-01T13:23:16.934847Z
 236,Dewsbury-Hall,EVE,MID,a,100,,
-238,Grealish,EVE,MID,a,100,,2026-10-24T14:30:09.610430Z
-239,Garner,EVE,MID,s,0,Suspended until 29 Dec,2026-12-20T15:00:06.435238Z
+238,Grealish,EVE,MID,n,0,Ineligible to face parent club - Expected back 1 Jan,2026-12-26T22:30:05.992933Z
+239,Garner,EVE,MID,a,100,,2026-12-20T15:00:06.435238Z
 242,George,EVE,MID,a,100,,
 243,Alcaraz,EVE,MID,a,100,,
 244,Armstrong,EVE,MID,a,100,,2026-09-17T08:30:08.942299Z
@@ -300,7 +300,7 @@ id,name,team,position,status,chance_next_gw,news,news_added
 251,Lecomte,FUL,GK,i,0,Achilles injury - Unknown return date,2026-11-20T11:30:05.525769Z
 252,McNally,FUL,GK,u,0,Has joined York City on loan for the rest of the season,2026-09-01T13:25:11.231240Z
 253,Andersen,FUL,DEF,a,100,,2026-11-27T13:00:06.047138Z
-254,Robinson,FUL,DEF,s,0,Suspended until 30 Dec,2026-12-19T16:00:06.510309Z
+254,Robinson,FUL,DEF,a,100,,2026-12-19T16:00:06.510309Z
 255,J.Cuenca,FUL,DEF,a,100,,
 256,Tete,FUL,DEF,a,100,,2026-09-18T12:30:09.546158Z
 257,Bassey,FUL,DEF,a,100,,2026-12-06T14:30:06.430550Z
@@ -318,7 +318,7 @@ id,name,team,position,status,chance_next_gw,news,news_added
 272,Kusi-Asare,FUL,FWD,a,100,,
 569,Gonzalo,FUL,FWD,a,100,,
 570,Palacios,FUL,MID,a,100,,
-580,Charles,FUL,MID,s,0,Suspended until 30 Dec,2026-12-19T17:00:07.303262Z
+580,Charles,FUL,MID,a,100,,2026-12-19T17:00:07.303262Z
 610,De Fougerolles,FUL,DEF,u,0,has joined  Real Salt Lake on loan for the rest of the seaon.,2026-08-28T11:30:08.336405Z
 626,Zepa,FUL,MID,a,100,,
 635,Larsson,FUL,MID,a,100,,2026-12-06T15:00:05.894880Z
@@ -361,12 +361,12 @@ id,name,team,position,status,chance_next_gw,news,news_added
 574,Hjertø-Dahl,HUL,MID,a,100,,
 576,Stroud,HUL,MID,i,0,Calf injury - Unknown return date,2026-12-03T16:30:05.584185Z
 585,Herrington,HUL,DEF,a,100,,
-586,Mendy,HUL,DEF,a,100,,2026-12-04T18:30:06.286524Z
-589,Gourna-Douath,HUL,MID,a,100,,2026-10-16T13:00:08.314070Z
+586,Mendy,HUL,DEF,d,75,Thigh injury - 75% chance of playing,2026-12-26T19:00:06.575674Z
+589,Gourna-Douath,HUL,MID,s,0,Suspended until 2 Jan,2026-12-26T19:30:06.574478Z
 617,Cho,HUL,MID,a,100,,2026-10-16T17:30:09.623338Z
 632,Ansah,HUL,FWD,a,100,,2026-09-09T10:00:08.919489Z
 637,Vaz,HUL,FWD,a,100,,2026-10-17T17:00:08.108262Z
-638,Norton-Cuffy,HUL,DEF,a,100,,2026-12-03T20:00:06.462766Z
+638,Norton-Cuffy,HUL,DEF,s,0,Suspended until 2 Jan,2026-12-26T18:30:07.088281Z
 642,Thomas,HUL,MID,a,100,,
 645,Mouzakitis,HUL,MID,a,100,,
 259,Diop,IPS,DEF,a,100,,
@@ -387,7 +387,7 @@ id,name,team,position,status,chance_next_gw,news,news_added
 313,Clarke,IPS,MID,a,100,,
 314,Ogbene,IPS,MID,u,0,Has joined Lincoln City on loan until January,2026-09-02T16:04:17.497385Z
 315,Fatawu,IPS,MID,a,100,,2026-09-19T15:30:10.126897Z
-316,Emersonn,IPS,FWD,a,100,,2026-08-31T09:30:08.306145Z
+316,Emersonn,IPS,FWD,d,75,Unspecified injury - 75% chance of playing,2026-12-26T20:30:06.695036Z
 317,Hirst,IPS,FWD,u,0,Has joined Stoke City permanently,2026-08-21T13:06:08.606019Z
 318,Philogene,IPS,MID,a,100,,2026-12-21T10:30:07.302825Z
 319,Szmodics,IPS,MID,u,0,Has joined Derby County on loan for the rest of the season,2026-08-17T13:51:41.713979Z
@@ -415,9 +415,9 @@ id,name,team,position,status,chance_next_gw,news,news_added
 333,Bornauw,LEE,DEF,u,0,Has joined Hamburg SV on loan for the rest of the season,2026-08-19T13:56:14.645970Z
 334,Muharemović,LEE,DEF,a,100,,
 335,Stach,LEE,MID,d,50,Knock - 50% chance of playing,2026-12-23T14:30:06.433985Z
-336,Okafor,LEE,MID,d,50,Thigh injury - 50% chance of playing,2026-12-05T19:00:05.944794Z
+336,Okafor,LEE,MID,a,100,,2026-12-05T19:00:05.944794Z
 337,Aaronson,LEE,MID,i,0,Foot injury - Unknown return date,2026-12-11T13:30:06.410658Z
-338,Ampadu,LEE,MID,s,0,Suspended until 29 Dec,2026-12-19T17:00:06.985867Z
+338,Ampadu,LEE,MID,a,100,,2026-12-19T17:00:06.985867Z
 339,Longstaff,LEE,MID,a,100,,
 341,Gnonto,LEE,MID,u,0,Has joined ACF Fiorentina on loan for the rest of the season,2026-09-02T16:04:47.189648Z
 342,Harrison,LEE,MID,u,0,Has joined New England Revolution permanently,2026-07-28T12:59:09.492431Z
@@ -435,7 +435,8 @@ id,name,team,position,status,chance_next_gw,news,news_added
 625,Cairns,LEE,GK,a,100,,
 629,Zetterer,LEE,GK,a,100,,
 641,Bard,LEE,DEF,a,100,,
-648,Bahoya,LEE,MID,d,75,Groin injury - 75% chance of playing,2026-12-23T14:30:06.565602Z
+648,Bahoya,LEE,MID,a,100,,2026-12-23T14:30:06.565602Z
+687,Mills,LEE,MID,a,100,,
 350,A.Becker,LIV,GK,a,100,,
 351,Mamardashvili,LIV,GK,a,100,,
 352,Woodman,LIV,GK,a,100,,
@@ -444,16 +445,16 @@ id,name,team,position,status,chance_next_gw,news,news_added
 355,Davies,LIV,GK,a,100,,
 356,Virgil,LIV,DEF,d,25,Knee injury - 25% chance of playing,2026-12-10T07:00:06.082425Z
 357,Frimpong,LIV,DEF,a,100,,2026-12-05T12:30:05.588486Z
-358,Kerkez,LIV,DEF,a,100,,
+358,Kerkez,LIV,DEF,s,0,Suspended until 2 Jan,2026-12-26T19:30:06.293423Z
 359,Gomez,LIV,DEF,a,100,,2026-07-26T08:30:10.078473Z
 360,Bradley,LIV,DEF,i,0,Knee injury - Unknown return date,2026-07-23T12:01:23.565711Z
 361,Lucky,LIV,DEF,a,100,,
 362,Jacquet,LIV,DEF,a,100,,2026-10-06T00:30:10.323830Z
-363,Leoni,LIV,DEF,d,50,Knee injury - 50% chance of playing,2026-07-23T12:01:23.596909Z
+363,Leoni,LIV,DEF,a,100,,2026-07-23T12:01:23.596909Z
 364,Tsimikas,LIV,DEF,a,100,,
 365,Ramsay,LIV,DEF,u,0,Has joined St Mirren on loan for the rest of the season,2026-08-26T14:05:26.748768Z
 366,Wirtz,LIV,MID,a,100,,2026-10-25T17:00:09.888666Z
-367,Gakpo,LIV,MID,a,100,,2026-11-22T16:30:05.520808Z
+367,Gakpo,LIV,MID,d,75,Unspecified injury - 75% chance of playing,2026-12-26T17:30:06.817852Z
 368,Szoboszlai,LIV,MID,a,100,,2026-10-17T15:00:08.293301Z
 369,Ngumoha,LIV,MID,a,100,,
 370,Chiesa,LIV,MID,a,100,,2026-08-27T13:30:07.598926Z
@@ -470,10 +471,11 @@ id,name,team,position,status,chance_next_gw,news,news_added
 381,Koumas,LIV,MID,a,100,,
 382,Danns,LIV,FWD,a,100,,2026-07-23T12:01:23.659279Z
 383,Elliott,LIV,MID,u,0,Has joined Valencia on loan for the rest of the season,2026-09-02T16:05:49.104326Z
-579,Araujo,LIV,DEF,s,0,Suspended until 30 Dec,2026-12-19T19:30:06.705410Z
-627,Barcola,LIV,MID,a,100,,2026-12-05T14:00:06.817305Z
+579,Araujo,LIV,DEF,a,100,,2026-12-19T19:30:06.705410Z
+627,Barcola,LIV,MID,d,75,Unspecified injury - 75% chance of playing,2026-12-26T17:30:07.157574Z
 678,Chambers,LIV,DEF,a,100,,
 682,Ndiaye,LIV,DEF,a,100,,
+688,Wright,LIV,FWD,a,100,,
 155,Enzo,MCI,MID,a,100,,
 237,Ndiaye,MCI,MID,a,100,,
 384,Donnarumma,MCI,GK,a,100,,
@@ -550,7 +552,7 @@ id,name,team,position,status,chance_next_gw,news,news_added
 445,Thiaw,NEW,DEF,a,100,,
 446,Schär,NEW,DEF,a,100,,2026-08-15T16:30:07.209742Z
 447,Botman,NEW,DEF,a,100,,2026-12-19T15:00:06.672160Z
-448,Burn,NEW,DEF,d,50,Ankle injury - 50% chance of playing,2026-12-19T14:00:06.777294Z
+448,Burn,NEW,DEF,a,100,,2026-12-19T14:00:06.777294Z
 449,Hall,NEW,DEF,a,100,,2026-11-21T19:30:06.216627Z
 450,Livramento,NEW,DEF,i,0,Hamstring injury - Unknown return date,2026-12-06T14:30:06.617747Z
 451,A.Murphy,NEW,DEF,u,0,Has joined FC Kaiserslautern on loan for the rest of the season,2026-08-12T14:05:29.224600Z
@@ -564,12 +566,12 @@ id,name,team,position,status,chance_next_gw,news,news_added
 461,Touré,NEW,MID,a,100,,2026-10-12T21:30:09.043536Z
 462,Steur,NEW,MID,a,100,,2026-11-29T14:30:05.969253Z
 463,Woltemade,NEW,FWD,u,0,Has joined Juventus on loan for the rest of the season,2026-09-02T16:07:16.549304Z
-464,Wissa,NEW,FWD,s,0,Suspended until 30 Dec,2026-12-19T15:30:06.535492Z
+464,Wissa,NEW,FWD,a,100,,2026-12-19T15:30:06.535492Z
 465,Osula,NEW,FWD,a,100,,2026-10-29T23:00:08.575179Z
 466,Neave,NEW,FWD,u,0,Has joined Wolves on loan for the rest of the season,2026-09-04T12:37:43.515176Z
 559,Bamba,NEW,MID,a,100,,
 567,Horníček,NEW,GK,a,100,,
-593,Dedić,NEW,DEF,d,75,Hamstring injury - 75% chance of playing,2026-12-19T21:30:07.421023Z
+593,Dedić,NEW,DEF,a,100,,2026-12-19T21:30:07.421023Z
 609,Shahar,NEW,DEF,u,0,has joined Arouca on loan for the rest of the seaon.,2026-09-11T14:41:57.406766Z
 634,Fernandez-Pardo,NEW,FWD,a,100,,2026-11-29T14:30:06.094566Z
 659,Miley,NEW,MID,a,100,,
@@ -650,11 +652,12 @@ id,name,team,position,status,chance_next_gw,news,news_added
 578,Mudryk,TOT,MID,i,0,Ankle injury - Unknown return date,2026-09-11T18:00:09.154412Z
 601,Williams-Barnett,TOT,MID,a,100,,2026-12-18T15:00:06.952470Z
 671,Gunter,TOT,GK,a,100,,
+689,Knightbridge,TOT,GK,a,100,,
 501,Danso,SUN,DEF,a,100,,2026-11-21T17:00:05.766153Z
 529,Roefs,SUN,GK,a,100,,
 530,Patterson,SUN,GK,u,0,Has joined Wrexham permanently,2026-08-12T14:08:03.064533Z
 531,Ellborg,SUN,GK,a,100,,
-532,Ballard,SUN,DEF,i,0,Hamstring injury - Expected back 2 Jan,2026-09-25T21:30:10.370384Z
+532,Ballard,SUN,DEF,a,100,,2026-09-25T21:30:10.370384Z
 533,Mukiele,SUN,DEF,a,100,,2026-12-02T21:30:06.432169Z
 534,Hume,SUN,DEF,a,100,,
 535,Alderete,SUN,DEF,d,75,Illness - 75% chance of playing,2026-11-30T18:00:06.452930Z
@@ -663,7 +666,7 @@ id,name,team,position,status,chance_next_gw,news,news_added
 538,Hjelde,SUN,DEF,u,0,Has joined KV Mechelen on loan for the rest of the season,2026-08-12T14:08:03.081789Z
 539,O'Nien,SUN,DEF,a,100,,
 540,Masuaku,SUN,DEF,u,0,Has joined Konyaspor permanently,2026-08-12T14:08:03.097784Z
-541,Meunier,SUN,DEF,a,100,,2026-11-29T15:30:06.231871Z
+541,Meunier,SUN,DEF,d,25,Muscular injury - 25% chance of playing,2026-12-26T20:30:06.863910Z
 542,E.Le Fée,SUN,MID,d,50,Knee injury - 50% chance of playing,2026-11-29T17:00:06.022267Z
 543,Diarra,SUN,MID,a,100,,2026-11-01T08:30:09.264068Z
 544,Xhaka,SUN,MID,i,0,Calf injury - Unknown return date,2026-11-08T14:30:09.504002Z
@@ -673,9 +676,9 @@ id,name,team,position,status,chance_next_gw,news,news_added
 548,Rigg,SUN,MID,d,75,Unspecified injury - 75% chance of playing,2026-12-17T06:00:06.941588Z
 549,Talbi,SUN,MID,i,0,Hamstring injury - Expected back 16 Jan,2026-12-13T15:00:06.260755Z
 550,Jocelin.T,SUN,MID,a,100,,
-551,N.Angulo,SUN,MID,a,100,,
+551,N.Angulo,SUN,MID,s,0,Suspended until 2 Jan,2026-12-26T16:00:06.739632Z
 552,Brobbey,SUN,FWD,i,0,Unspecified injury - Unknown return date,2026-12-20T13:30:07.153216Z
-553,Isidor,SUN,FWD,d,75,Hamstring injury - 75% chance of playing,2026-12-13T16:30:05.980255Z
+553,Isidor,SUN,FWD,a,100,,2026-12-13T16:30:05.980255Z
 612,Methalie,SUN,DEF,a,100,,2026-11-26T21:00:06.487816Z
 613,Ahoka,SUN,MID,a,100,,
 646,Fofana,SUN,MID,a,100,,
