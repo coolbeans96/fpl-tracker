@@ -79,3 +79,16 @@ detected_at,id,name,team,position,change,old_status,new_status,old_chance,new_ch
 2026-12-28T23:16:53Z,558,Schlager,NFO,MID,New flag,Available,Doubtful,100,75,,Knee injury - 75% chance of playing
 2026-12-28T23:16:53Z,497,Dubravka,TOT,GK,New flag,Available,Injured,100,0,,Unspecified injury - Expected back 3 Jan
 2026-12-29T08:00:48Z,497,Dubravka,TOT,GK,News updated,Injured,Injured,0,0,Unspecified injury - Expected back 3 Jan,Knee injury - Expected back 3 Jan
+2026-12-29T17:50:45Z,37,Lindelöf,AVL,DEF,Improving,Injured,Doubtful,0,50,Hamstring injury - Expected back 2 Jan,Hamstring injury - 50% chance of playing
+2026-12-29T17:50:45Z,97,Jensen,BRE,MID,New flag,Available,Injured,100,0,,Knock - Unknown return date
+2026-12-29T17:50:45Z,152,Palestra,CHE,DEF,New flag,Available,Injured,100,0,,Unspecified injury - Unknown return date
+2026-12-29T17:50:45Z,643,Chilwell,CRY,DEF,Improving,Injured,Doubtful,0,50,Calf injury - Unknown return date,Calf injury - 50% chance of playing
+2026-12-29T17:50:45Z,280,Coyle,HUL,DEF,Worsening,Doubtful,Injured,25,0,Concussion - 25% chance of playing,Concussion - Expected back 2 Jan
+2026-12-29T17:50:45Z,316,Emersonn,IPS,FWD,Back to fit,Doubtful,Available,75,100,Unspecified injury - 75% chance of playing,
+2026-12-29T17:50:45Z,356,Virgil,LIV,DEF,Improving,Doubtful,Doubtful,25,50,Knee injury - 25% chance of playing,Knee injury - 50% chance of playing
+2026-12-29T17:50:45Z,419,Martinez,MUN,DEF,Improving,Doubtful,Doubtful,50,75,Unspecified injury - 50% chance of playing,Unspecified injury - 75% chance of playing
+2026-12-29T17:50:45Z,428,Cunha,MUN,MID,Worsening,Doubtful,Doubtful,75,50,Unspecified injury - 75% chance of playing,Unspecified injury - 50% chance of playing
+2026-12-29T17:50:45Z,430,Mount,MUN,MID,New flag,Available,Doubtful,100,75,,Unspecified injury - 75% chance of playing
+2026-12-29T17:50:45Z,440,Zirkzee,MUN,FWD,New flag,Available,Doubtful,100,75,,Illness - 75% chance of playing
+2026-12-29T17:50:45Z,495,Austin,TOT,GK,New flag,Available,Injured,100,0,,Calf injury - Unknown return date
+2026-12-29T17:50:45Z,548,Rigg,SUN,MID,Worsening,Doubtful,Doubtful,75,50,Unspecified injury - 75% chance of playing,Unspecified injury - 50% chance of playing
