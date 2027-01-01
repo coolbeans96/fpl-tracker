@@ -92,3 +92,49 @@ detected_at,id,name,team,position,change,old_status,new_status,old_chance,new_ch
 2026-12-29T17:50:45Z,440,Zirkzee,MUN,FWD,New flag,Available,Doubtful,100,75,,Illness - 75% chance of playing
 2026-12-29T17:50:45Z,495,Austin,TOT,GK,New flag,Available,Injured,100,0,,Calf injury - Unknown return date
 2026-12-29T17:50:45Z,548,Rigg,SUN,MID,Worsening,Doubtful,Doubtful,75,50,Unspecified injury - 75% chance of playing,Unspecified injury - 50% chance of playing
+2027-01-01T00:13:35Z,33,Mings,AVL,DEF,New flag,Available,Suspended,100,0,,Suspended until 16 Jan
+2027-01-01T00:13:35Z,52,Alysson,AVL,MID,Back to fit,Doubtful,Available,75,100,Unspecified injury - 75% chance of playing,
+2027-01-01T00:13:35Z,54,Gomes,AVL,MID,Back to fit,Suspended,Available,0,100,Suspended until 2 Jan,
+2027-01-01T00:13:35Z,60,Hill,BOU,DEF,New flag,Available,Doubtful,100,75,,Head injury - 75% chance of playing
+2027-01-01T00:13:35Z,61,Truffert,BOU,DEF,Back to fit,Suspended,Available,0,100,Suspended until 2 Jan,
+2027-01-01T00:13:35Z,72,Gannon-Doak,BOU,MID,New flag,Available,Injured,100,0,,Concussion - Expected back 5 Jan
+2027-01-01T00:13:35Z,75,Christie,BOU,MID,New flag,Available,Suspended,100,0,,Suspended until 5 Jan
+2027-01-01T00:13:35Z,107,Furo,BRE,FWD,Back to fit,Doubtful,Available,75,100,Foot injury - 75% chance of playing,
+2027-01-01T00:13:35Z,136,Welbeck,CHE,FWD,New flag,Available,Doubtful,100,75,,Unspecified injury - 75% chance of playing
+2027-01-01T00:13:35Z,165,João Pedro,CHE,FWD,Back to fit,Doubtful,Available,75,100,Knee injury - 75% chance of playing,
+2027-01-01T00:13:35Z,104,Onyeka,COV,MID,New flag,Available,Suspended,100,0,,Suspended until 6 Jan
+2027-01-01T00:13:35Z,575,Yirenkyi,COV,MID,Back to fit,Suspended,Available,0,100,Suspended until 2 Jan,
+2027-01-01T00:13:35Z,214,Kamada,CRY,MID,New flag,Available,Suspended,100,0,,Suspended until 6 Jan
+2027-01-01T00:13:35Z,643,Chilwell,CRY,DEF,Worsening,Doubtful,Injured,50,0,Calf injury - 50% chance of playing,Calf injury - Expected back 24 Jan
+2027-01-01T00:13:35Z,644,Timber,CRY,MID,Improving,Injured,Doubtful,0,50,Ankle injury - Expected back 2 Jan,Ankle injury - 50% chance of playing
+2027-01-01T00:13:35Z,238,Grealish,EVE,MID,Back to fit,Not in squad,Available,0,100,Ineligible to face parent club - Expected back 1 Jan,
+2027-01-01T00:13:35Z,280,Coyle,HUL,DEF,Improving,Injured,Doubtful,0,75,Concussion - Expected back 2 Jan,Concussion - 75% chance of playing
+2027-01-01T00:13:35Z,282,Giles,HUL,DEF,Back to fit,Doubtful,Available,50,100,Calf injury - 50% chance of playing,
+2027-01-01T00:13:35Z,586,Mendy,HUL,DEF,Worsening,Doubtful,Injured,75,0,Thigh injury - 75% chance of playing,Hamstring injury - Expected back 31 Jan
+2027-01-01T00:13:35Z,589,Gourna-Douath,HUL,MID,Back to fit,Suspended,Available,0,100,Suspended until 2 Jan,
+2027-01-01T00:13:35Z,638,Norton-Cuffy,HUL,DEF,Back to fit,Suspended,Available,0,100,Suspended until 2 Jan,
+2027-01-01T00:13:35Z,267,Lukić,IPS,MID,New flag,Available,Doubtful,100,75,,Unspecified injury - 75% chance of playing
+2027-01-01T00:13:35Z,331,Gudmundsson,LEE,DEF,Back to fit,Doubtful,Available,50,100,Groin injury - 50% chance of playing,
+2027-01-01T00:13:35Z,335,Stach,LEE,MID,Back to fit,Doubtful,Available,50,100,Knock - 50% chance of playing,
+2027-01-01T00:13:35Z,358,Kerkez,LIV,DEF,Back to fit,Suspended,Available,0,100,Suspended until 2 Jan,
+2027-01-01T00:13:35Z,377,Munoz,LIV,MID,New flag,Available,Doubtful,100,75,,Illness - 75% chance of playing
+2027-01-01T00:13:35Z,627,Barcola,LIV,MID,News updated,Doubtful,Doubtful,75,75,Unspecified injury - 75% chance of playing,Leg injury - 75% chance of playing
+2027-01-01T00:13:35Z,162,Andrey Santos,MUN,MID,New flag,Available,Suspended,100,0,,Suspended until 7 Jan
+2027-01-01T00:13:35Z,415,Dorgu,MUN,MID,Back to fit,Doubtful,Available,75,100,Knock - 75% chance of playing,
+2027-01-01T00:13:35Z,430,Mount,MUN,MID,Worsening,Doubtful,Injured,75,0,Unspecified injury - 75% chance of playing,Unspecified injury - Unknown return date
+2027-01-01T00:13:35Z,440,Zirkzee,MUN,FWD,Back to fit,Doubtful,Available,75,100,Illness - 75% chance of playing,
+2027-01-01T00:13:35Z,445,Thiaw,NEW,DEF,Back to fit,Doubtful,Available,75,100,Head injury - 75% chance of playing,
+2027-01-01T00:13:35Z,448,Burn,NEW,DEF,New flag,Available,Suspended,100,0,,Suspended until 16 Jan
+2027-01-01T00:13:35Z,471,Milenković,NFO,DEF,New flag,Available,Doubtful,100,75,,Ankle injury - 75% chance of playing
+2027-01-01T00:13:35Z,474,Jair Cunha,NFO,DEF,Back to fit,Doubtful,Available,75,100,Knee injury - 75% chance of playing,
+2027-01-01T00:13:35Z,483,Ndoye,NFO,MID,New flag,Available,Doubtful,100,25,,Thigh injury - 25% chance of playing
+2027-01-01T00:13:35Z,490,Wood,NFO,FWD,Back to fit,Injured,Available,0,100,Hamstring injury - Expected back 5 Jan,
+2027-01-01T00:13:35Z,558,Schlager,NFO,MID,Back to fit,Doubtful,Available,75,100,Knee injury - 75% chance of playing,
+2027-01-01T00:13:35Z,581,Diomande,NFO,DEF,New flag,Available,Doubtful,100,75,,Illness - 75% chance of playing
+2027-01-01T00:13:35Z,401,Marmoush,TOT,FWD,New flag,Available,Not in squad,100,0,,Ineligible to face parent club - Expected back 6 Jan
+2027-01-01T00:13:35Z,455,Tonali,TOT,MID,New flag,Available,Doubtful,100,75,,Illness - 75% chance of playing
+2027-01-01T00:13:35Z,512,Kudus,TOT,MID,New flag,Available,Doubtful,100,75,,Knee injury - 75% chance of playing
+2027-01-01T00:13:35Z,542,E.Le Fée,SUN,MID,Back to fit,Doubtful,Available,50,100,Knee injury - 50% chance of playing,
+2027-01-01T00:13:35Z,543,Diarra,SUN,MID,New flag,Available,Doubtful,100,50,,Unspecified injury - 50% chance of playing
+2027-01-01T00:13:35Z,551,N.Angulo,SUN,MID,Back to fit,Suspended,Available,0,100,Suspended until 2 Jan,
+2027-01-01T00:13:35Z,612,Methalie,SUN,DEF,New flag,Available,Doubtful,100,50,,Unspecified injury - 50% chance of playing
