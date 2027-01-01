@@ -58,7 +58,7 @@ player_id,name,team,xpts
 69,Scott,BOU,2.35
 70,Kluivert,BOU,4.29
 71,Cook,BOU,1.45
-72,Gannon-Doak,BOU,0.29
+72,Gannon-Doak,BOU,0.0
 73,Adams,BOU,3.77
 74,Brooks,BOU,1.75
 75,Christie,BOU,0.0
@@ -76,7 +76,7 @@ player_id,name,team,xpts
 88,Kayode,BRE,3.3
 89,Henry,BRE,0.0
 90,Hickey,BRE,0.0
-91,Pinnock,COV,2.13
+91,Pinnock,COV,1.77
 92,Ji-soo,BRE,0.04
 93,Schuster,BRE,0.0
 94,Schade,BRE,2.89
@@ -95,7 +95,7 @@ player_id,name,team,xpts
 107,Furo,BRE,0.03
 108,Wilson,BRE,0.0
 109,Verbruggen,BHA,4.82
-110,Rushworth,COV,2.21
+110,Rushworth,COV,1.9
 111,Steele,BHA,0.02
 112,Van Hecke,TOT,2.93
 113,F.Kadıoğlu,BHA,4.19
@@ -146,24 +146,24 @@ player_id,name,team,xpts
 169,Mheuka,CHE,0.02
 170,Emegha,CHE,0.0
 172,Wilson,COV,0.01
-173,Thomas,COV,2.59
-175,van Ewijk,COV,2.26
-176,Dasilva,COV,0.54
+173,Thomas,COV,2.14
+175,van Ewijk,COV,1.81
+176,Dasilva,COV,0.59
 177,Kesler-Hayden,COV,0.01
 178,Bidwell,COV,0.01
 179,Latibeaudiere,COV,0.01
 180,Woolfenden,COV,0.0
-182,Amenda,COV,0.5
-183,Rudoni,COV,4.32
-184,Grimes,COV,1.45
+182,Amenda,COV,0.54
+183,Rudoni,COV,3.87
+184,Grimes,COV,1.27
 185,Sakamoto,COV,2.51
-186,Mason-Clark,COV,1.53
+186,Mason-Clark,COV,1.58
 187,Eccles,COV,0.0
-188,Torp,COV,2.47
+188,Torp,COV,2.51
 189,Shepherd,COV,0.01
 190,Tchaouna,COV,0.06
 193,Wright,COV,0.0
-194,Thomas-Asante,COV,3.37
+194,Thomas-Asante,COV,2.56
 195,Simms,COV,0.75
 198,Henderson,CRY,2.65
 199,Benitez,CRY,0.1
@@ -215,15 +215,15 @@ player_id,name,team,xpts
 256,Tete,FUL,2.02
 257,Bassey,FUL,2.07
 258,Castagne,FUL,1.85
-259,Diop,IPS,2.18
+259,Diop,IPS,2.14
 260,Wilson,LEE,2.86
-261,Iwobi,FUL,2.57
+261,Iwobi,FUL,2.52
 262,Smith Rowe,FUL,0.44
 263,Kevin,FUL,1.2
 264,Bobb,FUL,0.0
 265,Berge,FUL,2.53
 266,Cairney,FUL,1.62
-267,Lukić,IPS,1.17
+267,Lukić,IPS,1.13
 268,King,FUL,0.0
 269,Sessegnon,FUL,0.0
 270,Reed,FUL,0.28
@@ -234,7 +234,7 @@ player_id,name,team,xpts
 277,Egan,HUL,3.23
 278,Hughes,HUL,0.6
 279,Ajayi,HUL,3.52
-280,Coyle,HUL,0.0
+280,Coyle,HUL,0.84
 282,Giles,HUL,2.47
 284,McCarthy,HUL,0.02
 285,McNair,HUL,1.24
@@ -247,22 +247,22 @@ player_id,name,team,xpts
 294,Zambrano,HUL,0.02
 295,McBurnie,HUL,0.0
 297,Gyabi,HUL,0.02
-300,Walton,IPS,2.08
+300,Walton,IPS,2.03
 301,Palmer,IPS,0.01
 302,Button,IPS,0.01
 303,Kipré,IPS,0.19
-304,O'Shea,IPS,2.03
-305,Davis,IPS,1.78
-306,Greaves,IPS,0.54
+304,O'Shea,IPS,1.94
+305,Davis,IPS,1.83
+306,Greaves,IPS,0.58
 308,Furlong,IPS,0.0
-309,Núñez,IPS,0.71
-310,Matusiwa,IPS,1.84
+309,Núñez,IPS,0.76
+310,Matusiwa,IPS,1.88
 312,Taylor,IPS,0.01
-313,Clarke,IPS,2.09
-315,Fatawu,IPS,1.87
-316,Emersonn,IPS,1.59
-318,Philogene,IPS,0.96
-320,Akpom,IPS,1.05
+313,Clarke,IPS,2.27
+315,Fatawu,IPS,1.91
+316,Emersonn,IPS,1.5
+318,Philogene,IPS,0.92
+320,Akpom,IPS,1.01
 321,Walle Egeli,IPS,0.02
 323,McAteer,IPS,0.02
 324,Mehmeti,IPS,0.32
@@ -297,10 +297,10 @@ player_id,name,team,xpts
 359,Gomez,LIV,1.99
 360,Bradley,LIV,0.0
 361,Lucky,LIV,0.02
-362,Jacquet,LIV,3.38
+362,Jacquet,LIV,3.56
 363,Leoni,LIV,0.28
 364,Tsimikas,LIV,1.25
-366,Wirtz,LIV,5.44
+366,Wirtz,LIV,5.5
 367,Gakpo,LIV,1.78
 368,Szoboszlai,LIV,5.52
 369,Ngumoha,LIV,2.54
@@ -311,7 +311,7 @@ player_id,name,team,xpts
 375,Nyoni,LIV,3.5
 377,Munoz,LIV,1.33
 378,McConnell,LIV,0.28
-379,Isak,LIV,3.86
+379,Isak,LIV,3.83
 380,Ekitiké,LIV,0.0
 381,Koumas,LIV,1.6
 382,Danns,LIV,0.02
@@ -387,7 +387,7 @@ player_id,name,team,xpts
 467,Sels,NFO,3.0
 468,John,NFO,0.05
 469,N.Williams,NFO,3.26
-471,Milenković,NFO,2.43
+471,Milenković,NFO,1.83
 472,Murillo,NFO,3.71
 473,Aina,NFO,0.48
 474,Jair Cunha,NFO,2.92
@@ -459,7 +459,7 @@ player_id,name,team,xpts
 559,Bamba,NEW,1.03
 560,Penders,CHE,0.09
 561,Anselmino,CHE,0.0
-562,Maeda,IPS,1.22
+562,Maeda,IPS,1.31
 563,Morita,HUL,0.0
 564,Scherpen,IPS,0.06
 565,M.Sangaré,BRE,2.14
@@ -468,7 +468,7 @@ player_id,name,team,xpts
 568,Barco,CHE,0.85
 569,Gonzalo,FUL,1.12
 570,Palacios,FUL,0.67
-571,Florentino,IPS,2.48
+571,Florentino,IPS,2.7
 572,Tzolakis,HUL,3.8
 573,Sanchez,BOU,0.0
 574,Hjertø-Dahl,HUL,0.96
@@ -481,15 +481,15 @@ player_id,name,team,xpts
 581,Diomande,NFO,1.68
 582,Madjo,AVL,1.85
 583,Chavarria,CHE,2.82
-584,Hamer,COV,1.85
+584,Hamer,COV,1.94
 585,Herrington,HUL,1.14
 586,Mendy,HUL,0.0
 587,Rulli,MCI,2.24
 588,Khalaili,CRY,1.82
 589,Gourna-Douath,HUL,1.97
 590,Benda,NFO,0.05
-591,Enciso,IPS,2.11
-592,Ouattara,IPS,2.48
+591,Enciso,IPS,2.06
+592,Ouattara,IPS,2.39
 593,Dedić,NEW,0.39
 594,David,BHA,0.05
 595,Gozo,CRY,0.75
@@ -535,8 +535,8 @@ player_id,name,team,xpts
 640,Flemming,IPS,1.0
 641,Bard,LEE,0.65
 642,Thomas,HUL,2.15
-643,Chilwell,CRY,0.5
-644,Timber,CRY,0.0
+643,Chilwell,CRY,0.0
+644,Timber,CRY,0.16
 645,Mouzakitis,HUL,0.67
 646,Fofana,SUN,0.25
 647,Osorio,CRY,4.1
@@ -547,8 +547,8 @@ player_id,name,team,xpts
 652,Azeez,BHA,0.2
 653,Samba,MCI,0.02
 654,Graham,EVE,0.01
-655,Gboho,COV,2.02
-656,Mfuni,COV,2.25
+655,Gboho,COV,1.88
+656,Mfuni,COV,1.67
 657,Nunes,BRE,0.3
 658,Ibrahim,BHA,0.02
 659,Miley,NEW,0.01
