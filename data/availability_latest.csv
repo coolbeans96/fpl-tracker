@@ -85,7 +85,7 @@ id,name,team,position,status,chance_next_gw,news,news_added
 74,Brooks,BOU,MID,a,100,,2026-08-15T16:30:07.037929Z
 75,Christie,BOU,MID,s,0,Suspended until 5 Jan,2026-12-30T20:30:06.148546Z
 76,Tóth.A,BOU,MID,i,0,Hamstring injury - Unknown return date,2026-10-23T11:30:09.133819Z
-77,Adli,BOU,MID,a,100,,2026-08-15T16:00:07.590566Z
+77,Adli,BOU,MID,d,75,Illness - 75% chance of playing,2027-01-01T16:30:06.937651Z
 78,Kroupi.Jr,BOU,MID,a,100,,2026-11-26T21:00:05.979236Z
 79,Evanilson,BOU,FWD,a,100,,
 80,Enes Ünal,BOU,FWD,u,0,Has joined Getafe permanently,2026-08-14T14:14:21.881112Z
@@ -337,7 +337,7 @@ id,name,team,position,status,chance_next_gw,news,news_added
 277,Egan,HUL,DEF,a,100,,
 278,Hughes,HUL,DEF,a,100,,2026-08-02T09:00:11.030017Z
 279,Ajayi,HUL,DEF,a,100,,2026-08-22T17:30:07.668197Z
-280,Coyle,HUL,DEF,d,75,Concussion - 75% chance of playing,2026-12-23T12:00:06.636171Z
+280,Coyle,HUL,DEF,a,100,,2026-12-23T12:00:06.636171Z
 281,Drameh,HUL,DEF,u,0,Has joined Genoa permanently,2026-09-02T16:09:06.479140Z
 282,Giles,HUL,DEF,a,100,,2026-12-17T22:00:06.258956Z
 283,Jacob,HUL,DEF,u,0,Has joined Newport County on loan until January,2026-08-02T09:00:11.038361Z
@@ -362,7 +362,7 @@ id,name,team,position,status,chance_next_gw,news,news_added
 563,Morita,HUL,MID,i,0,Groin injury - Unknown return date,2026-11-05T18:30:08.257672Z
 572,Tzolakis,HUL,GK,a,100,,
 574,Hjertø-Dahl,HUL,MID,a,100,,
-576,Stroud,HUL,MID,i,0,Calf injury - Unknown return date,2026-12-03T16:30:05.584185Z
+576,Stroud,HUL,MID,d,50,Calf injury - 50% chance of playing,2026-12-03T16:30:05.584185Z
 585,Herrington,HUL,DEF,a,100,,
 586,Mendy,HUL,DEF,i,0,Hamstring injury - Expected back 31 Jan,2026-12-26T19:00:06.575674Z
 589,Gourna-Douath,HUL,MID,a,100,,2026-12-26T19:30:06.574478Z
@@ -374,7 +374,7 @@ id,name,team,position,status,chance_next_gw,news,news_added
 645,Mouzakitis,HUL,MID,a,100,,
 692,Robinson,HUL,DEF,a,100,,
 259,Diop,IPS,DEF,a,100,,
-267,Lukić,IPS,MID,d,75,Unspecified injury - 75% chance of playing,2026-12-30T22:00:06.659890Z
+267,Lukić,IPS,MID,d,50,Hamstring injury - 50% chance of playing,2026-12-30T22:00:06.659890Z
 300,Walton,IPS,GK,a,100,,
 301,Palmer,IPS,GK,a,100,,
 302,Button,IPS,GK,a,100,,
@@ -447,9 +447,9 @@ id,name,team,position,status,chance_next_gw,news,news_added
 353,Pecsi,LIV,GK,u,0,Has joined TSV Hartberg on loan for the rest of the season,2026-08-18T14:11:18.638344Z
 354,Jaros,LIV,GK,i,0,Knee injury - Unknown return date,2026-07-29T18:00:10.351066Z
 355,Davies,LIV,GK,a,100,,
-356,Virgil,LIV,DEF,d,50,Knee injury - 50% chance of playing,2026-12-10T07:00:06.082425Z
+356,Virgil,LIV,DEF,d,25,Knee injury - 25% chance of playing,2026-12-10T07:00:06.082425Z
 357,Frimpong,LIV,DEF,a,100,,2026-12-05T12:30:05.588486Z
-358,Kerkez,LIV,DEF,a,100,,2026-12-26T19:30:06.293423Z
+358,Kerkez,LIV,DEF,d,75,Illness - 75% chance of playing,2027-01-01T16:30:07.225323Z
 359,Gomez,LIV,DEF,a,100,,2026-07-26T08:30:10.078473Z
 360,Bradley,LIV,DEF,i,0,Knee injury - Unknown return date,2026-07-23T12:01:23.565711Z
 361,Lucky,LIV,DEF,a,100,,
@@ -462,7 +462,7 @@ id,name,team,position,status,chance_next_gw,news,news_added
 368,Szoboszlai,LIV,MID,a,100,,2026-10-17T15:00:08.293301Z
 369,Ngumoha,LIV,MID,a,100,,
 370,Chiesa,LIV,MID,a,100,,2026-08-27T13:30:07.598926Z
-371,Gravenberch,LIV,MID,i,0,Foot injury - Unknown return date,2026-11-03T17:00:09.626695Z
+371,Gravenberch,LIV,MID,d,50,Foot injury - 50% chance of playing,2026-11-03T17:00:09.626695Z
 372,Mac Allister,LIV,MID,a,100,,2026-12-05T14:00:06.577452Z
 373,C.Jones,LIV,MID,u,0,Has joined Internazionale permanently,2026-08-16T18:30:07.426408Z
 374,Endo,LIV,MID,i,0,Muscular injury - Expected back 30 Jan,2026-12-15T15:30:05.386794Z
@@ -601,7 +601,7 @@ id,name,team,position,status,chance_next_gw,news,news_added
 479,Bindon,NFO,DEF,u,0,Has joined Charlton Athletic on loan for the rest of the season,2026-09-01T13:16:05.383880Z
 480,Gibbs-White,NFO,MID,a,100,,2026-10-16T17:30:09.546992Z
 482,Hudson-Odoi,NFO,MID,a,100,,2026-11-19T15:30:05.816247Z
-483,Ndoye,NFO,MID,d,25,Thigh injury - 25% chance of playing,2026-12-30T20:00:07.158787Z
+483,Ndoye,NFO,MID,d,25,Hip injury - 25% chance of playing,2026-12-30T20:00:07.158787Z
 484,Hutchinson,NFO,MID,u,0,Has joined AC Milan on loan for the rest of the season,2026-09-01T13:23:52.340206Z
 485,Bakwa,NFO,MID,u,0,Has joined Lille on loan for the rest of the season,2026-08-27T14:53:03.381941Z
 486,McAtee,NFO,MID,a,100,,2026-12-02T20:00:06.129898Z
@@ -670,14 +670,14 @@ id,name,team,position,status,chance_next_gw,news,news_added
 538,Hjelde,SUN,DEF,u,0,Has joined KV Mechelen on loan for the rest of the season,2026-08-12T14:08:03.081789Z
 539,O'Nien,SUN,DEF,a,100,,
 540,Masuaku,SUN,DEF,u,0,Has joined Konyaspor permanently,2026-08-12T14:08:03.097784Z
-541,Meunier,SUN,DEF,d,25,Muscular injury - 25% chance of playing,2026-12-26T20:30:06.863910Z
+541,Meunier,SUN,DEF,d,50,Muscular injury - 50% chance of playing,2026-12-26T20:30:06.863910Z
 542,E.Le Fée,SUN,MID,a,100,,2026-11-29T17:00:06.022267Z
 543,Diarra,SUN,MID,d,50,Unspecified injury - 50% chance of playing,2026-12-30T19:00:07.609742Z
 544,Xhaka,SUN,MID,i,0,Calf injury - Unknown return date,2026-11-08T14:30:09.504002Z
 545,Sadiki,SUN,MID,a,100,,2026-12-10T21:30:06.667726Z
 546,Adingra,SUN,MID,u,0,Has joined Ajax on loan for the rest of the season,2026-08-20T14:00:08.416985Z
-547,Mundle,SUN,MID,i,0,Knee injury - Expected back 2 Jan,2026-09-09T14:00:08.462705Z
-548,Rigg,SUN,MID,d,50,Unspecified injury - 50% chance of playing,2026-12-17T06:00:06.941588Z
+547,Mundle,SUN,MID,d,50,Knee injury - 50% chance of playing,2026-09-09T14:00:08.462705Z
+548,Rigg,SUN,MID,d,75,Unspecified injury - 75% chance of playing,2026-12-17T06:00:06.941588Z
 549,Talbi,SUN,MID,i,0,Hamstring injury - Expected back 16 Jan,2026-12-13T15:00:06.260755Z
 550,Jocelin.T,SUN,MID,a,100,,
 551,N.Angulo,SUN,MID,a,100,,2026-12-26T16:00:06.739632Z

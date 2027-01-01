@@ -138,3 +138,14 @@ detected_at,id,name,team,position,change,old_status,new_status,old_chance,new_ch
 2027-01-01T00:13:35Z,543,Diarra,SUN,MID,New flag,Available,Doubtful,100,50,,Unspecified injury - 50% chance of playing
 2027-01-01T00:13:35Z,551,N.Angulo,SUN,MID,Back to fit,Suspended,Available,0,100,Suspended until 2 Jan,
 2027-01-01T00:13:35Z,612,Methalie,SUN,DEF,New flag,Available,Doubtful,100,50,,Unspecified injury - 50% chance of playing
+2027-01-01T18:03:20Z,77,Adli,BOU,MID,New flag,Available,Doubtful,100,75,,Illness - 75% chance of playing
+2027-01-01T18:03:20Z,280,Coyle,HUL,DEF,Back to fit,Doubtful,Available,75,100,Concussion - 75% chance of playing,
+2027-01-01T18:03:20Z,576,Stroud,HUL,MID,Improving,Injured,Doubtful,0,50,Calf injury - Unknown return date,Calf injury - 50% chance of playing
+2027-01-01T18:03:20Z,267,Lukić,IPS,MID,Worsening,Doubtful,Doubtful,75,50,Unspecified injury - 75% chance of playing,Hamstring injury - 50% chance of playing
+2027-01-01T18:03:20Z,356,Virgil,LIV,DEF,Worsening,Doubtful,Doubtful,50,25,Knee injury - 50% chance of playing,Knee injury - 25% chance of playing
+2027-01-01T18:03:20Z,358,Kerkez,LIV,DEF,New flag,Available,Doubtful,100,75,,Illness - 75% chance of playing
+2027-01-01T18:03:20Z,371,Gravenberch,LIV,MID,Improving,Injured,Doubtful,0,50,Foot injury - Unknown return date,Foot injury - 50% chance of playing
+2027-01-01T18:03:20Z,483,Ndoye,NFO,MID,News updated,Doubtful,Doubtful,25,25,Thigh injury - 25% chance of playing,Hip injury - 25% chance of playing
+2027-01-01T18:03:20Z,541,Meunier,SUN,DEF,Improving,Doubtful,Doubtful,25,50,Muscular injury - 25% chance of playing,Muscular injury - 50% chance of playing
+2027-01-01T18:03:20Z,547,Mundle,SUN,MID,Improving,Injured,Doubtful,0,50,Knee injury - Expected back 2 Jan,Knee injury - 50% chance of playing
+2027-01-01T18:03:20Z,548,Rigg,SUN,MID,Improving,Doubtful,Doubtful,50,75,Unspecified injury - 50% chance of playing,Unspecified injury - 75% chance of playing
