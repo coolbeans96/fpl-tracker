@@ -5,25 +5,25 @@
     "2024-25",
     "2025-26"
   ],
-  "tested_on": "2026-27 gameweeks 1-18",
-  "test_matches": 6906,
+  "tested_on": "2026-27 gameweeks 1-19",
+  "test_matches": 7319,
   "ml_model": {
-    "average_error": 1.773,
-    "ranking_accuracy": 0.539,
-    "top20_avg_points": 4.62
+    "average_error": 1.788,
+    "ranking_accuracy": 0.517,
+    "top20_avg_points": 4.39
   },
   "recent_average": {
-    "average_error": 1.967,
-    "ranking_accuracy": 0.433,
-    "top20_avg_points": 3.88
+    "average_error": 1.98,
+    "ranking_accuracy": 0.415,
+    "top20_avg_points": 3.71
   },
-  "range_coverage": 0.864,
+  "range_coverage": 0.86,
   "fpl_xp_comparison": {
     "gameweeks": "1-10",
     "ml_model": {
       "average_error": 1.748,
       "ranking_accuracy": 0.55,
-      "top20_avg_points": 4.7
+      "top20_avg_points": 4.68
     },
     "fpl_official_xp": {
       "average_error": 1.829,
@@ -33,12 +33,12 @@
     "blend": {
       "average_error": 1.596,
       "ranking_accuracy": 0.602,
-      "top20_avg_points": 5.99
+      "top20_avg_points": 5.98
     }
   },
-  "generated_at": "2027-01-01T13:52:43Z",
+  "generated_at": "2027-01-02T12:30:19Z",
   "forecast_gameweeks": [
-    19,
-    23
+    20,
+    24
   ]
 }
